@@ -1,0 +1,60 @@
+{
+  "about": "PINNED fixture for module ics (T-60). One week of sessions in every status, hand-built. Expected values are worked out from the Section 10 rules, not from code output.",
+  "input": {
+    "today": "2027-01-05",
+    "now": 1799161200000,
+    "nowWhy": "Date.UTC(2027, 0, 5, 15, 0, 0) = 2027-01-05 15:00:00 UTC",
+    "installId": "inst-0001",
+    "exportCount": 3,
+    "appVersion": "1.0.0",
+    "ifThenText": "If I get home from practice, then I'll put my phone in the kitchen and do one session before dinner.",
+    "sessions": [
+      { "id": "2027-01-04:slot-a:0", "date": "2027-01-04", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "bio", "status": "scheduled", "originalDate": "2027-01-04", "movedCount": 0 },
+      { "id": "2027-01-05:slot-a:0", "date": "2027-01-05", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "bio", "status": "scheduled", "originalDate": "2027-01-05", "movedCount": 0 },
+      { "id": "2027-01-05:slot-a:1", "date": "2027-01-05", "slotId": "slot-a", "start": 985, "minutes": 25, "courseId": "hist", "status": "done", "originalDate": "2027-01-05", "movedCount": 0 },
+      { "id": "2027-01-06:slot-a:0", "date": "2027-01-06", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "hist", "status": "scheduled", "originalDate": "2027-01-06", "movedCount": 0 },
+      { "id": "2027-01-07:slot-a:0", "date": "2027-01-07", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "bio", "status": "missed", "originalDate": "2027-01-07", "movedCount": 0 },
+      { "id": "2027-01-08:slot-a:0", "date": "2027-01-08", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "bio", "status": "skipped", "originalDate": "2027-01-08", "movedCount": 0 },
+      { "id": "2027-01-09:slot-b:0", "date": "2027-01-09", "slotId": "slot-b", "start": 540, "minutes": 25, "courseId": "hist", "status": "in_progress", "originalDate": "2027-01-09", "movedCount": 0 },
+      { "id": "2027-01-10:slot-b:0", "date": "2027-01-10", "slotId": "slot-b", "start": 540, "minutes": 25, "courseId": "bio", "status": "scheduled", "originalDate": "2027-01-08", "movedCount": 1 },
+      { "id": "2027-01-11:slot-a:0", "date": "2027-01-11", "slotId": "slot-a", "start": 960, "minutes": 25, "courseId": "hist", "status": "scheduled", "originalDate": "2027-01-11", "movedCount": 0 }
+    ],
+    "titles": {
+      "2027-01-04:slot-a:0": "Learn: Cell transport",
+      "2027-01-05:slot-a:0": "Quiz yourself: Cell transport",
+      "2027-01-05:slot-a:1": "Learn: Causes of WWI",
+      "2027-01-06:slot-a:0": "Quiz yourself: Causes of WWI",
+      "2027-01-07:slot-a:0": "Learn: Photosynthesis",
+      "2027-01-08:slot-a:0": "Quiz yourself: Photosynthesis",
+      "2027-01-09:slot-b:0": "Learn: Treaty of Versailles",
+      "2027-01-10:slot-b:0": "Mixed review: Biology",
+      "2027-01-11:slot-a:0": "Mixed review: History"
+    },
+    "details": {
+      "2027-01-05:slot-a:0": ["Quiz yourself: Cell transport (15 min)", "Quiz yourself: Osmosis (10 min)"],
+      "2027-01-06:slot-a:0": ["Quiz yourself: Causes of WWI (15 min)"],
+      "2027-01-10:slot-b:0": ["Mixed review: Biology (20 min)"],
+      "2027-01-11:slot-a:0": ["Mixed review: History (20 min)"]
+    }
+  },
+  "expected": {
+    "veventCount": 4,
+    "why": "Only status 'scheduled' AND date >= today (2027-01-05) are exported: 01-05 slot-a:0, 01-06, 01-10, 01-11. Excluded: 01-04 (before today), done, missed, skipped, in_progress.",
+    "uids": [
+      "inst-0001-2027-01-05:slot-a:0",
+      "inst-0001-2027-01-06:slot-a:0",
+      "inst-0001-2027-01-10:slot-b:0",
+      "inst-0001-2027-01-11:slot-a:0"
+    ],
+    "dtstamp": "20270105T150000Z",
+    "firstEvent": {
+      "uid": "inst-0001-2027-01-05:slot-a:0",
+      "dtstart": "20270105T210000Z",
+      "dtend": "20270105T212500Z",
+      "why": "16:00 EST (UTC-5) on Jan 5 = 21:00Z; 25 minutes later = 21:25Z",
+      "summary": "Quiz yourself: Cell transport"
+    },
+    "sequence": 3,
+    "prodid": "PRODID:-//Studora//Studora 1.0.0//EN"
+  }
+}
