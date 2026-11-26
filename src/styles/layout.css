@@ -1,0 +1,107 @@
+/* Mobile-first layout (spec Section 8).
+   .app            page shell
+   .app-main       screen content
+   .app-nav        Today, Plan, Data: bottom tab bar, side rail from 1024px
+   .today-columns  wraps today's sessions and the week on the Today screen */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Phone (default): single column, full width, 20px side padding */
+.app-main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: 20px;
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.app-main:only-child {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.app-nav {
+  position: sticky;
+  bottom: 0;
+  order: 1;
+  display: flex;
+  justify-content: space-around;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  background: var(--surface);
+}
+
+.app-nav > * {
+  flex: 1;
+  justify-content: center;
+}
+
+.today-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+/* Tablet: single column, max 560px, centred */
+@media (min-width: 600px) {
+  .app-main {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
+/* Desktop: side rail and main area */
+@media (min-width: 1024px) {
+  .app {
+    display: grid;
+    grid-template-columns: clamp(12rem, 18vw, 15rem) minmax(0, 1fr);
+  }
+
+  .app-nav {
+    grid-column: 1;
+    grid-row: 1;
+    top: 0;
+    bottom: auto;
+    align-self: start;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100vh;
+    height: 100dvh;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-right: 0.5rem;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(0.5rem + env(safe-area-inset-left, 0px));
+  }
+
+  .app-nav > * {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+  }
+
+  .app-main {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: min(100%, 72rem);
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding-left: 20px;
+  }
+
+  .app-main:only-child {
+    grid-column: 1 / -1;
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  .today-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

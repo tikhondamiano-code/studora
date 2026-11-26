@@ -1,0 +1,58 @@
+/* Design tokens (spec Section 8). Components use these and never hard-code colours.
+   --accent-ink is the text colour on an accent-filled button. */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #F6F5F1;
+  --surface: #FFFFFF;
+  --ink: #16181D;
+  --ink-muted: #4F5462;
+  --accent: #2F4BD8;
+  --accent-ink: #FFFFFF;
+  --success: #0F7B6C;
+
+  --course-orange-bg: #FCEBD7;
+  --course-orange-fg: #6B3A06;
+  --course-blue-bg: #E8ECFC;
+  --course-blue-fg: #1E2A6B;
+  --course-teal-bg: #E2F2EE;
+  --course-teal-fg: #0B4F45;
+  --course-grey-bg: #F0EEE8;
+  --course-grey-fg: #3E414B;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #121318;
+  --surface: #1C1E25;
+  --ink: #ECEDF1;
+  --ink-muted: #A8ADBA;
+  --accent: #8EA2FF;
+  --accent-ink: #121318;
+  --success: #4FC3AE;
+
+  --course-orange-bg: #3A2A1A;
+  --course-orange-fg: #F5C28F;
+  --course-blue-bg: #1F2645;
+  --course-blue-fg: #B9C3F5;
+  --course-teal-bg: #16332E;
+  --course-teal-fg: #8ED9C8;
+  --course-grey-bg: #2A2C33;
+  --course-grey-fg: #D4D6DC;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+}

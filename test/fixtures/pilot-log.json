@@ -1,0 +1,61 @@
+{
+  "about": "Fixture pilot-log for module stats (T-70, T-71). Hand-built; expected values are worked out from the Section 11 formulas. Local time zone is America/New_York (UTC-5 in January).",
+  "input": {
+    "today": "2027-01-15",
+    "participant": "P-017",
+    "courses": [
+      { "id": "c1", "name": "Marine Biology", "color": "teal", "examDate": "2027-01-22", "confidence": 2, "targetPercent": 90, "createdAt": 0, "updatedAt": 0 },
+      { "id": "c2", "name": "World Geography", "color": "blue", "examDate": "2027-01-19", "confidence": 3, "targetPercent": 90, "createdAt": 0, "updatedAt": 0 }
+    ],
+    "topics": [
+      { "id": "t1", "courseId": "c1", "name": "Coral Reefs", "order": 0 },
+      { "id": "t2", "courseId": "c1", "name": "Tidal Zones", "order": 1 },
+      { "id": "t3", "courseId": "c2", "name": "Plate Tectonics", "order": 0 }
+    ],
+    "sessions": [
+      { "id": "2027-01-05:s1:0", "date": "2027-01-05", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "done", "originalDate": "2027-01-05", "movedCount": 0, "completedAt": 1799184300000 },
+      { "id": "2027-01-05:s1:1", "date": "2027-01-05", "slotId": "s1", "start": 990, "minutes": 25, "courseId": "c2", "status": "done", "originalDate": "2027-01-05", "movedCount": 0, "completedAt": 1799186100000 },
+      { "id": "2027-01-06:s1:0", "date": "2027-01-06", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "missed", "originalDate": "2027-01-06", "movedCount": 0 },
+      { "id": "2027-01-07:s1:0", "date": "2027-01-07", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "done", "originalDate": "2027-01-07", "movedCount": 0, "completedAt": 1799357100000 },
+      { "id": "2027-01-08:s1:0", "date": "2027-01-08", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c2", "status": "skipped", "originalDate": "2027-01-08", "movedCount": 0, "skipReason": "already_know" },
+      { "id": "2027-01-09:s1:0", "date": "2027-01-09", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c2", "status": "missed", "originalDate": "2027-01-09", "movedCount": 0 },
+      { "id": "2027-01-10:s1:0", "date": "2027-01-10", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "skipped", "originalDate": "2027-01-10", "movedCount": 0, "skipReason": "other_way" },
+      { "id": "2027-01-11:s1:0", "date": "2027-01-11", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "skipped", "originalDate": "2027-01-11", "movedCount": 0, "skipReason": "already_know" },
+      { "id": "2027-01-12:s1:0", "date": "2027-01-12", "slotId": "s1", "start": 1230, "minutes": 25, "courseId": "c2", "status": "done", "originalDate": "2027-01-12", "movedCount": 0, "completedAt": 1799805600000 },
+      { "id": "2027-01-13:s1:0", "date": "2027-01-13", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "missed", "originalDate": "2027-01-13", "movedCount": 0 },
+      { "id": "2027-01-15:s1:0", "date": "2027-01-15", "slotId": "s1", "start": 450, "minutes": 25, "courseId": "c2", "status": "done", "originalDate": "2027-01-15", "movedCount": 0, "completedAt": 1800018000000 },
+      { "id": "2027-01-15:s1:1", "date": "2027-01-15", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c1", "status": "missed", "originalDate": "2027-01-15", "movedCount": 0 },
+      { "id": "2027-01-16:s1:0", "date": "2027-01-16", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "c2", "status": "scheduled", "originalDate": "2027-01-16", "movedCount": 0 }
+    ],
+    "events": [
+      { "seq": 1, "type": "consent_confirmed", "at": 1799106600000 },
+      { "seq": 2, "type": "onboarding_started", "at": 1799108580000 },
+      { "seq": 3, "type": "plan_committed", "at": 1799109000000, "data": { "courses": 2, "topics": 3, "sessions": 13, "avgMinutesPerDay": 30 } },
+      { "seq": 4, "type": "onboarding_completed", "at": 1799109000000, "data": { "durationSeconds": 420 } },
+      { "seq": 5, "type": "session_completed", "at": 1799184300000, "data": { "sessionId": "2027-01-05:s1:0", "actualMinutes": 25, "selfScore": 80, "confidence": 3 } },
+      { "seq": 6, "type": "session_completed", "at": 1799186100000, "data": { "sessionId": "2027-01-05:s1:1", "actualMinutes": 25, "selfScore": 70, "confidence": 3 } },
+      { "seq": 7, "type": "session_missed", "at": 1799326800000, "data": { "sessionId": "2027-01-06:s1:0", "reason": "rollover" } },
+      { "seq": 8, "type": "session_completed", "at": 1799357100000, "data": { "sessionId": "2027-01-07:s1:0", "actualMinutes": 24, "selfScore": 90, "confidence": 4 } },
+      { "seq": 9, "type": "session_skipped", "at": 1799442000000, "data": { "sessionId": "2027-01-08:s1:0", "reason": "already_know" } },
+      { "seq": 10, "type": "session_missed", "at": 1799506800000, "data": { "sessionId": "2027-01-09:s1:0", "reason": "manual" } },
+      { "seq": 11, "type": "session_skipped", "at": 1799614800000, "data": { "sessionId": "2027-01-10:s1:0", "reason": "other_way" } },
+      { "seq": 12, "type": "session_skipped", "at": 1799701200000, "data": { "sessionId": "2027-01-11:s1:0", "reason": "already_know" } },
+      { "seq": 13, "type": "session_completed", "at": 1799805600000, "data": { "sessionId": "2027-01-12:s1:0", "actualMinutes": 25, "selfScore": 60, "confidence": 2 } },
+      { "seq": 14, "type": "session_missed", "at": 1799845200000, "data": { "sessionId": "2027-01-13:s1:0", "reason": "manual" } },
+      { "seq": 15, "type": "session_completed", "at": 1800018000000, "data": { "sessionId": "2027-01-15:s1:0", "actualMinutes": 25, "selfScore": 85, "confidence": 4 } },
+      { "seq": 16, "type": "session_missed", "at": 1800021600000, "data": { "sessionId": "2027-01-15:s1:1", "reason": "manual" } }
+    ]
+  },
+  "expected": {
+    "setupSeconds": 420,
+    "sessionsDone": { "completed": 4, "missed": 3 },
+    "sessionsDoneWhy": "Dated up to Jan 14: done on Jan 5 (twice), 7 and 12 = 4; missed on Jan 6, 9 and 13 = 3; ratio 4/7. The three skipped sessions (Jan 8, 10, 11) count on neither side. Both Jan 15 sessions are today and Jan 16 is later, so they are excluded.",
+    "backWithin48h": { "misses": 4, "back": 2, "ratio": 0.5 },
+    "backWhy": "Miss seq 7 is followed by seq 8 after 8 h 25 min (back). Miss seq 10 has its next completion (seq 13) more than 3 days later. Miss seq 14 is followed by seq 15 after exactly 48 h (back). Miss seq 16 has no later completion. 2 of 4.",
+    "startedDaysBeforeFirstFinal": 15,
+    "startedWhy": "plan_committed at 2027-01-05 00:30 UTC is Jan 4 19:30 local; the earliest exam is Jan 19; 15 days.",
+    "activeDays": 4,
+    "activeWhy": "Local completion dates Jan 5 (two sessions), 7, 12 (21:00 local, already Jan 13 in UTC) and 15.",
+    "skips": { "total": 3, "byReason": { "already_know": 2, "other_way": 1 } }
+  }
+}

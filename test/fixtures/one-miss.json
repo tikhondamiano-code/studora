@@ -1,0 +1,57 @@
+{
+  "about": "T-36. Hand-derived from Section 7: the 01-05 session (t1 review 1, 15 min; t2 review 2, 10 min) is missed. The earliest catch-up day is Sat 01-09, before both deadlines. Step 3a opens one session there for t1:review1, and t2:review2 fills its remaining 10 min. Later reviews are already after 01-09, so nothing else moves.",
+  "input": {
+    "today": "2027-01-06",
+    "nowMinutes": 0,
+    "missedSessionIds": ["2027-01-05:s2:0"],
+    "courses": [
+      { "id": "A", "name": "Biology", "color": "teal", "examDate": "2027-01-20", "confidence": 2, "targetPercent": 90, "createdAt": 0, "updatedAt": 0 }
+    ],
+    "topics": [
+      { "id": "t1", "courseId": "A", "name": "Cells", "order": 0, "confidence": 2 },
+      { "id": "t2", "courseId": "A", "name": "Genetics", "order": 1, "confidence": 5 }
+    ],
+    "slots": [
+      { "id": "s0", "weekday": 0, "start": 960, "end": 1035 },
+      { "id": "s1", "weekday": 1, "start": 960, "end": 1035 },
+      { "id": "s2", "weekday": 2, "start": 960, "end": 1035 },
+      { "id": "s3", "weekday": 3, "start": 960, "end": 1035 },
+      { "id": "s4", "weekday": 4, "start": 960, "end": 1035 },
+      { "id": "s5", "weekday": 5, "start": 960, "end": 1035 },
+      { "id": "s6", "weekday": 6, "start": 960, "end": 1035 }
+    ],
+    "settings": { "sessionMinutes": 25, "maxSessionsPerDay": 2 },
+    "plan": {
+      "bufferDates": ["2027-01-09", "2027-01-15"],
+      "risk": { "A": "on_track" },
+      "sessions": [
+        { "id": "2027-01-04:s1:0", "date": "2027-01-04", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "A", "status": "done", "originalDate": "2027-01-04", "movedCount": 0 },
+        { "id": "2027-01-04:s1:1", "date": "2027-01-04", "slotId": "s1", "start": 985, "minutes": 25, "courseId": "A", "status": "done", "originalDate": "2027-01-04", "movedCount": 0 },
+        { "id": "2027-01-05:s2:0", "date": "2027-01-05", "slotId": "s2", "start": 960, "minutes": 25, "courseId": "A", "status": "missed", "originalDate": "2027-01-05", "movedCount": 0 },
+        { "id": "2027-01-11:s1:0", "date": "2027-01-11", "slotId": "s1", "start": 960, "minutes": 25, "courseId": "A", "status": "scheduled", "originalDate": "2027-01-11", "movedCount": 0 },
+        { "id": "2027-01-12:s2:0", "date": "2027-01-12", "slotId": "s2", "start": 960, "minutes": 25, "courseId": "A", "status": "scheduled", "originalDate": "2027-01-12", "movedCount": 0 },
+        { "id": "2027-01-13:s3:0", "date": "2027-01-13", "slotId": "s3", "start": 960, "minutes": 25, "courseId": "A", "status": "scheduled", "originalDate": "2027-01-13", "movedCount": 0 },
+        { "id": "2027-01-19:s2:0", "date": "2027-01-19", "slotId": "s2", "start": 960, "minutes": 25, "courseId": "A", "status": "scheduled", "originalDate": "2027-01-19", "movedCount": 0 }
+      ],
+      "items": [
+        { "id": "t1:learn", "courseId": "A", "topicId": "t1", "kind": "learn", "minutes": 20, "earliest": "2027-01-04", "deadline": "2027-01-18", "sessionId": "2027-01-04:s1:0", "status": "done" },
+        { "id": "t2:review1", "courseId": "A", "topicId": "t2", "kind": "review1", "minutes": 15, "earliest": "2027-01-04", "deadline": "2027-01-19", "sessionId": "2027-01-04:s1:1", "status": "done" },
+        { "id": "t1:review1", "courseId": "A", "topicId": "t1", "kind": "review1", "minutes": 15, "earliest": "2027-01-05", "deadline": "2027-01-19", "sessionId": "2027-01-05:s2:0", "status": "planned" },
+        { "id": "t2:review2", "courseId": "A", "topicId": "t2", "kind": "review2", "minutes": 10, "earliest": "2027-01-05", "deadline": "2027-01-19", "sessionId": "2027-01-05:s2:0", "status": "planned" },
+        { "id": "t1:review2", "courseId": "A", "topicId": "t1", "kind": "review2", "minutes": 10, "earliest": "2027-01-07", "deadline": "2027-01-19", "sessionId": "2027-01-11:s1:0", "status": "planned" },
+        { "id": "t2:review3", "courseId": "A", "topicId": "t2", "kind": "review3", "minutes": 5, "earliest": "2027-01-10", "deadline": "2027-01-19", "sessionId": "2027-01-12:s2:0", "status": "planned" },
+        { "id": "t1:review3", "courseId": "A", "topicId": "t1", "kind": "review3", "minutes": 5, "earliest": "2027-01-11", "deadline": "2027-01-19", "sessionId": "2027-01-13:s3:0", "status": "planned" },
+        { "id": "A:final", "courseId": "A", "topicId": null, "kind": "final", "minutes": 20, "earliest": "2027-01-17", "deadline": "2027-01-19", "sessionId": "2027-01-19:s2:0", "status": "planned" }
+      ]
+    }
+  },
+  "expected": {
+    "catchUpDate": "2027-01-09",
+    "itemSessions": { "t1:review1": "2027-01-09:s6:0", "t2:review2": "2027-01-09:s6:0" },
+    "moves": [
+      { "itemId": "t1:review1", "from": "2027-01-05", "to": "2027-01-09" },
+      { "itemId": "t2:review2", "from": "2027-01-05", "to": "2027-01-09" }
+    ],
+    "risk": { "A": "on_track" }
+  }
+}
