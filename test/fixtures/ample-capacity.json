@@ -1,0 +1,135 @@
+{
+  "about": "PINNED fixture for module plan (T-27, T-29, T-31, T-32). Two courses, two topics each, plenty of slots. Expected properties are worked out by hand from spec Section 6.",
+  "input": {
+    "today": "2027-01-04",
+    "nowMinutes": 0,
+    "courses": [
+      {
+        "id": "A",
+        "name": "Algebra II",
+        "color": "blue",
+        "examDate": "2027-01-22",
+        "confidence": 2,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      },
+      {
+        "id": "B",
+        "name": "Chemistry",
+        "color": "grey",
+        "examDate": "2027-01-25",
+        "confidence": 2,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      }
+    ],
+    "topics": [
+      {
+        "id": "a1",
+        "courseId": "A",
+        "name": "Quadratics",
+        "order": 0,
+        "confidence": 2
+      },
+      {
+        "id": "a2",
+        "courseId": "A",
+        "name": "Logarithms",
+        "order": 1,
+        "confidence": 2
+      },
+      {
+        "id": "b1",
+        "courseId": "B",
+        "name": "Moles",
+        "order": 0,
+        "confidence": 2
+      },
+      {
+        "id": "b2",
+        "courseId": "B",
+        "name": "Bonding",
+        "order": 1,
+        "confidence": 2
+      }
+    ],
+    "slots": [
+      {
+        "id": "s0",
+        "weekday": 0,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s1",
+        "weekday": 1,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s2",
+        "weekday": 2,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s3",
+        "weekday": 3,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s4",
+        "weekday": 4,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s5",
+        "weekday": 5,
+        "start": 900,
+        "end": 1080
+      },
+      {
+        "id": "s6",
+        "weekday": 6,
+        "start": 900,
+        "end": 1080
+      }
+    ],
+    "settings": {
+      "sessionMinutes": 25,
+      "maxSessionsPerDay": 2
+    },
+    "locked": {
+      "sessions": [],
+      "items": []
+    }
+  },
+  "expected": {
+    "risk": {
+      "A": "on_track",
+      "B": "on_track"
+    },
+    "dropped": [],
+    "why": "Window = Jan 4 to Jan 24 (the day before the last exam), 21 days in blocks Jan 4-9, 10-15, 16-21 and 22-24. Exam eves are Jan 21 (A) and Jan 24 (B), so the catch-up days (step 3) are Jan 9, 15, 20 and 23. Each day offers 7 sessions (15:00-18:00) capped at 2. Each course needs 2 learns, 6 reviews and 1 final, at most 9 sessions, against 17 non-catch-up days, so nothing is unplaced or dropped: both on_track (step 12). The step 10 interleave rule then always finds a day without a session of that course, so no day holds two sessions of one course. Each final lands in exam-3..exam-1 (step 9) on a non-catch-up day: A on Jan 19 or 21, B on Jan 22 or 24.",
+    "bufferDates": [
+      "2027-01-09",
+      "2027-01-15",
+      "2027-01-20",
+      "2027-01-23"
+    ],
+    "finalDates": {
+      "A:final": [
+        "2027-01-19",
+        "2027-01-21"
+      ],
+      "B:final": [
+        "2027-01-22",
+        "2027-01-24"
+      ]
+    }
+  }
+}

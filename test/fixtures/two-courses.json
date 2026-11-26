@@ -1,0 +1,124 @@
+{
+  "about": "PINNED fixture for module plan (T-24, T-18). Tiny and hand-checkable: 2 courses, 2 topics each, one week. Expected values are worked out by hand from spec Section 6.",
+  "input": {
+    "today": "2027-01-04",
+    "nowMinutes": 0,
+    "courses": [
+      {
+        "id": "A",
+        "name": "Biology",
+        "color": "teal",
+        "examDate": "2027-01-09",
+        "confidence": 2,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      },
+      {
+        "id": "B",
+        "name": "History",
+        "color": "orange",
+        "examDate": "2027-01-11",
+        "confidence": 2,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      }
+    ],
+    "topics": [
+      {
+        "id": "a1",
+        "courseId": "A",
+        "name": "Cell transport",
+        "order": 0,
+        "confidence": 3
+      },
+      {
+        "id": "a2",
+        "courseId": "A",
+        "name": "Photosynthesis",
+        "order": 1,
+        "confidence": 2
+      },
+      {
+        "id": "b1",
+        "courseId": "B",
+        "name": "Causes of WWI",
+        "order": 0,
+        "confidence": 2
+      },
+      {
+        "id": "b2",
+        "courseId": "B",
+        "name": "Treaty of Versailles",
+        "order": 1,
+        "confidence": 2
+      }
+    ],
+    "slots": [
+      {
+        "id": "s0",
+        "weekday": 0,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s1",
+        "weekday": 1,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s2",
+        "weekday": 2,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s3",
+        "weekday": 3,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s4",
+        "weekday": 4,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s5",
+        "weekday": 5,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s6",
+        "weekday": 6,
+        "start": 960,
+        "end": 985
+      }
+    ],
+    "settings": {
+      "sessionMinutes": 25,
+      "maxSessionsPerDay": 1
+    },
+    "locked": {
+      "sessions": [],
+      "items": []
+    }
+  },
+  "expected": {
+    "bufferDates": [
+      "2027-01-09"
+    ],
+    "bufferWhy": "Window = day 0 (Jan 4) to the day before the last exam (Jan 10). Block 1 = Jan 4-9: every day has capacity (one 25-min slot daily); exam eves are Jan 8 (A) and Jan 10 (B); the last qualifying day is Jan 9. Block 2 = Jan 10 only, which is an exam eve, so it has no catch-up day (step 3).",
+    "learnDates": {
+      "a2:learn": "2027-01-04",
+      "a1:learn": "2027-01-05",
+      "b1:learn": "2027-01-06",
+      "b2:learn": "2027-01-07"
+    },
+    "learnWhy": "Step 5 order: A (exam Jan 9) before B (Jan 11); within A, a2 (confidence 2) before a1 (confidence 3) despite a1's lower topic order; within B, b1 before b2 by topic order. Step 6: each 20-min learn leaves only 5 min in its 25-min session, so no existing session has room and each opens a new session in the earliest free slot; with one session per day (cap 1) that is Jan 4, 5, 6, 7 in order. All are on or before the learn deadlines (A: Jan 7, B: Jan 9) and none is the Jan 9 catch-up day."
+  }
+}

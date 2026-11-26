@@ -1,0 +1,133 @@
+{
+  "about": "PINNED fixture for module plan (T-28, T-29). Course X is overloaded; course Y has plenty of room. Expected outcome worked out by hand from spec Section 6.",
+  "input": {
+    "today": "2027-01-04",
+    "nowMinutes": 0,
+    "courses": [
+      {
+        "id": "X",
+        "name": "Spanish",
+        "color": "orange",
+        "examDate": "2027-01-08",
+        "confidence": 4,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      },
+      {
+        "id": "Y",
+        "name": "Biology",
+        "color": "teal",
+        "examDate": "2027-01-30",
+        "confidence": 2,
+        "targetPercent": 90,
+        "createdAt": 0,
+        "updatedAt": 0
+      }
+    ],
+    "topics": [
+      {
+        "id": "x1",
+        "courseId": "X",
+        "name": "Verbs",
+        "order": 0,
+        "confidence": 4
+      },
+      {
+        "id": "x2",
+        "courseId": "X",
+        "name": "Vocabulary",
+        "order": 1,
+        "confidence": 4
+      },
+      {
+        "id": "y1",
+        "courseId": "Y",
+        "name": "Genetics",
+        "order": 0,
+        "confidence": 2
+      }
+    ],
+    "slots": [
+      {
+        "id": "s0",
+        "weekday": 0,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s1",
+        "weekday": 1,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s2",
+        "weekday": 2,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s3",
+        "weekday": 3,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s4",
+        "weekday": 4,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s5",
+        "weekday": 5,
+        "start": 960,
+        "end": 985
+      },
+      {
+        "id": "s6",
+        "weekday": 6,
+        "start": 960,
+        "end": 985
+      }
+    ],
+    "settings": {
+      "sessionMinutes": 25,
+      "maxSessionsPerDay": 1
+    },
+    "locked": {
+      "sessions": [],
+      "items": []
+    }
+  },
+  "expected": {
+    "risk": {
+      "X": "at_risk",
+      "Y": "on_track"
+    },
+    "neverDroppedKinds": [
+      "learn",
+      "review1",
+      "final"
+    ],
+    "mustBeDropped": [
+      "x1:review3",
+      "x2:review3"
+    ],
+    "mustNotBeDropped": [
+      "y1:learn",
+      "y1:review1",
+      "y1:review2",
+      "Y:final",
+      "x1:review1",
+      "x2:review1",
+      "X:final"
+    ],
+    "someDroppedFrom": [
+      "x1:review2",
+      "x2:review2"
+    ],
+    "why": "One 25-min session per day. X's exam is Jan 8, so its sessions must fall on Jan 4-7 (4 sessions), and Y's learn takes Jan 4 in step 6 (learns are placed before reviews). X's topics are confidence 4, so there is no learn and step 7 squeezes the offsets from Jan 3: 4/7 x (1,3,7) gives Jan 4, 5 and 7. X needs r1 15+15, r2 10+10, r3 5+5 and a final of 20 (80 min) in 3 sessions (75 min). The r1s (15+15) can't share a session, the final (20) only fits with a 5-min r3, and x2's r2 and r3 must follow x2's r1 on later days. So even with both r3s dropped (step 11 categories 1-2) an X review 2 stays unplaced, and step 11 must go on to drop X's review 2s (category 3). Y's exam is Jan 30, with 20+ free days after Jan 8, so all of Y's learn, review 1, review 2 and final are placed: Y on_track, X at_risk (review 2 dropped, step 12)."
+  }
+}
