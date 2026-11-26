@@ -1,5 +1,6 @@
 // PINNED acceptance test for module `plan` (hand-written from spec Section 6; read-only for the build).
-// Covers FR-8 to FR-20: T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28,
+// Covers FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20:
+// T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28,
 // T-29, T-30, T-31, T-32, T-33. Context: §6, §13.
 // Interface under test (also stated in the plan scope):
 //   buildPlan(input: PlanInput) -> PlanResult                       (src/core/plan.mjs)
