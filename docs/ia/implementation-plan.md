@@ -82,7 +82,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "T-15",
       "T-16"
     ],
-    "scope": "src/types.mjs: the JSDoc typedef module (typedefs only, exactly as in Section 5, plus PlanInput, PlanResult, EngineConfig, StoreName and StorageAdapter from Sections 5 and 6). src/core/dates.mjs: pure ISO-date maths addDays, diffDays, weekday, todayLocal, minutesOfDay, toUtcStamp, each working on UTC-noon timestamps so daylight saving never shifts a date. Only todayLocal, minutesOfDay and toUtcStamp read the local zone. toUtcStamp maps a skipped local time (spring forward) and a repeated one (fall back) to a deterministic valid stamp without throwing. PINNED test: sets TZ America/New_York first and checks the exact values in T-11 to T-16."
+    "scope": "Owns src/types.mjs, src/core/dates.mjs. Exports (dates.mjs): addDays(date, n), diffDays(a, b), weekday(date), todayLocal(now), minutesOfDay(now), toUtcStamp(date, minutes). types.mjs has typedefs only, no exports. src/types.mjs: the JSDoc typedef module (typedefs only, exactly as in Section 5, plus PlanInput, PlanResult, EngineConfig, StoreName and StorageAdapter from Sections 5 and 6). src/core/dates.mjs: pure ISO-date maths addDays, diffDays, weekday, todayLocal, minutesOfDay, toUtcStamp, each working on UTC-noon timestamps so daylight saving never shifts a date. Only todayLocal, minutesOfDay and toUtcStamp read the local zone. toUtcStamp maps a skipped local time (spring forward) and a repeated one (fall back) to a deterministic valid stamp without throwing. PINNED test: sets TZ America/New_York first and checks the exact values in T-11 to T-16."
   },
   {
     "id": "copy",
@@ -101,7 +101,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§7",
       "§13"
     ],
-    "scope": "All user-facing recovery wording, as exported string constants and an OBSTACLES map from the five obstacle keys (tired, practice_late, phone, forgot, no_start) to a suggested { ifText, thenText }. Supportive tone only. The test checks every key maps to non-empty if and then text, and that no exported string contains streak, failed, lazy, behind, you missed or !! (case-insensitive)."
+    "scope": "Owns src/core/copy.mjs. Exports: OBSTACLE_KEYS, OBSTACLES (obstacle key -> { ifText, thenText }), RECOVERY_COPY (object holding every recovery-screen string). All user-facing recovery wording, as exported string constants and an OBSTACLES map from the five obstacle keys (tired, practice_late, phone, forgot, no_start) to a suggested { ifText, thenText }. Supportive tone only. The test checks every key maps to non-empty if and then text, and that no exported string contains streak, failed, lazy, behind, you missed or !! (case-insensitive)."
   },
   {
     "id": "timer",
@@ -119,7 +119,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§8",
       "§13"
     ],
-    "scope": "Pure timer maths: timeLeftMs(session, now) = minutes*60000 - (now - startedAt - pausedMs - (pausedAt ? now - pausedAt : 0)), never below 0, plus pause(session, now) and resume(session, now) returning updated copies. clock.mjs exports a real clock { now() } used only inside functions. The test checks the T-48 scenario (25 min, pause at +5, resume at +8, 18 min left at +10), the same value recomputed from stored fields, and no change while paused."
+    "scope": "Owns src/core/timer.mjs, src/platform/clock.mjs only (NOT storage.mjs or wakelock.mjs). Exports: timeLeftMs(session, now), pause(session, now), resume(session, now) (timer.mjs); clock = { now() } (clock.mjs). Pure timer maths: timeLeftMs(session, now) = minutes*60000 - (now - startedAt - pausedMs - (pausedAt ? now - pausedAt : 0)), never below 0, plus pause(session, now) and resume(session, now) returning updated copies. clock.mjs exports a real clock { now() } used only inside functions. The test checks the T-48 scenario (25 min, pause at +5, resume at +8, 18 min left at +10), the same value recomputed from stored fields, and no change while paused."
   },
   {
     "id": "plan",
@@ -169,7 +169,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§6",
       "§13"
     ],
-    "scope": "PINNED test and fixtures (test/plan.test.mjs; test/fixtures/two-courses.json, ample-capacity.json, overloaded.json, each with hand-derived expected values and a why note): write src/core/plan.mjs, src/core/config.mjs and src/core/risk.mjs only. Exports: buildPlan(input) -> PlanResult and sessionTitle(sessionItems, topics, courses) (titled from sessionItems[0]) from plan.mjs; DEFAULT_CONFIG from config.mjs; computeRisk(items, courses) from risk.mjs (step 12: at_risk when any learn, review 1, review 2 or final is dropped or planned with sessionId null). Implement all 13 Section 6 steps exactly; deterministic session ids '<date>:<slotId>:<n>' and item ids '<topicId>:<kind>' / '<courseId>:final'; no clock reads or randomness. PlanResult.items holds the planned items (placed or not), PlanResult.dropped the dropped ones; locked sessions and items come back deep-equal and count toward capacity. Two readings of Section 6 the pinned tests rely on: (1) step 9 sorts the remaining items ONCE by initial earliest day, then deadline, then topic order (finals, which have no topic, come after topic items on ties; then review 1, 2, 3), and walks that list in order, recomputing each item's earliest day from step 8 as earlier items are placed; (2) step 10 applies when opening a new session: among the free days in range, take the earliest one on which that course has no session yet, otherwise the earliest free day. Items of one topic never share a date, and catch-up days are never used by a fresh build. Step 11 drops one item at a time in category order (review 3 of confidence-4+ topics, review 3 of others, review 2 of confidence-4+ topics) and re-runs steps 6-10 until nothing is unplaced; keep it fast, since the 8-course, 80-topic speed case must build in under 100 ms."
+    "scope": "Owns src/core/plan.mjs, config.mjs, risk.mjs. Exports: buildPlan(input), sessionTitle(sessionItems, topics, courses) (plan.mjs); DEFAULT_CONFIG (config.mjs); computeRisk(items, courses) (risk.mjs). PINNED test and fixtures (test/plan.test.mjs; test/fixtures/two-courses.json, ample-capacity.json, overloaded.json, each with hand-derived expected values and a why note): write src/core/plan.mjs, src/core/config.mjs and src/core/risk.mjs only. Exports: buildPlan(input) -> PlanResult and sessionTitle(sessionItems, topics, courses) (titled from sessionItems[0]) from plan.mjs; DEFAULT_CONFIG from config.mjs; computeRisk(items, courses) from risk.mjs (step 12: at_risk when any learn, review 1, review 2 or final is dropped or planned with sessionId null). Implement all 13 Section 6 steps exactly; deterministic session ids '<date>:<slotId>:<n>' and item ids '<topicId>:<kind>' / '<courseId>:final'; no clock reads or randomness. PlanResult.items holds the planned items (placed or not), PlanResult.dropped the dropped ones; locked sessions and items come back deep-equal and count toward capacity. Two readings of Section 6 the pinned tests rely on: (1) step 9 sorts the remaining items ONCE by initial earliest day, then deadline, then topic order (finals, which have no topic, come after topic items on ties; then review 1, 2, 3), and walks that list in order, recomputing each item's earliest day from step 8 as earlier items are placed; (2) step 10 applies when opening a new session: among the free days in range, take the earliest one on which that course has no session yet, otherwise the earliest free day. Items of one topic never share a date, and catch-up days are never used by a fresh build. Step 11 drops one item at a time in category order (review 3 of confidence-4+ topics, review 3 of others, review 2 of confidence-4+ topics) and re-runs steps 6-10 until nothing is unplaced; keep it fast, since the 8-course, 80-topic speed case must build in under 100 ms."
   },
   {
     "id": "repair",
@@ -192,7 +192,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§7",
       "§13"
     ],
-    "scope": "repairPlan({ plan, missedSessionIds, today, nowMinutes, courses, topics, slots, settings }) implementing the six Section 7 repair steps, reusing buildPlan and computeRisk from the plan module (import, never reimplement). Returns { sessions, items, risk, diff: { moves: [{ itemId, from, to }], riskChanges: [{ courseId, from, to }] }, rebuilt }. Fixtures derived by hand from the Section 7 rules: one-miss = a committed plan with one missed session whose items fit on the earliest catch-up day before their deadline (expected: those items move there, every other session keeps id and date, diff lists each move); no-room = a plan with no catch-up day or free slot before the deadline (expected: rebuilt is true, done and skipped work unchanged, risk recomputed). T-37 checks that a missed learn's remaining reviews still obey the strict spacing rule. T-76: repair.mjs contains no Date.now, new Date(, Math.random or crypto.randomUUID."
+    "scope": "Owns src/core/repair.mjs. Exports: repairPlan({ plan, missedSessionIds, today, nowMinutes, courses, topics, slots, settings }) -> { sessions, items, risk, diff, rebuilt }. repairPlan({ plan, missedSessionIds, today, nowMinutes, courses, topics, slots, settings }) implementing the six Section 7 repair steps, reusing buildPlan and computeRisk from the plan module (import, never reimplement). Returns { sessions, items, risk, diff: { moves: [{ itemId, from, to }], riskChanges: [{ courseId, from, to }] }, rebuilt }. Fixtures derived by hand from the Section 7 rules: one-miss = a committed plan with one missed session whose items fit on the earliest catch-up day before their deadline (expected: those items move there, every other session keeps id and date, diff lists each move); no-room = a plan with no catch-up day or free slot before the deadline (expected: rebuilt is true, done and skipped work unchanged, risk recomputed). T-37 checks that a missed learn's remaining reviews still obey the strict spacing rule. T-76: repair.mjs contains no Date.now, new Date(, Math.random or crypto.randomUUID."
   },
   {
     "id": "rollover",
@@ -211,7 +211,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§7",
       "§13"
     ],
-    "scope": "checkRollover({ sessions, today, lastRolloverDate }) returns { changed: Session[], events: [{ type: 'session_missed', data: { sessionId, reason: 'rollover' } }], lastRolloverDate }: marks exactly the sessions dated before today with status scheduled or in_progress as missed; a second call on the same day returns no changes. classifyRecovery({ sessions, riskBefore, riskAfter, today }) returns moved_on_track, moved_at_risk or welcome_back, where welcome_back means a long absence: more than 3 consecutive calendar days each with at least one missed session and no done or skipped session (4 such days give welcome_back, 3 do not)."
+    "scope": "Owns src/core/rollover.mjs. Exports: checkRollover({ sessions, today, lastRolloverDate }), classifyRecovery({ sessions, riskBefore, riskAfter, today }). checkRollover({ sessions, today, lastRolloverDate }) returns { changed: Session[], events: [{ type: 'session_missed', data: { sessionId, reason: 'rollover' } }], lastRolloverDate }: marks exactly the sessions dated before today with status scheduled or in_progress as missed; a second call on the same day returns no changes. classifyRecovery({ sessions, riskBefore, riskAfter, today }) returns moved_on_track, moved_at_risk or welcome_back, where welcome_back means a long absence: more than 3 consecutive calendar days each with at least one missed session and no done or skipped session (4 such days give welcome_back, 3 do not)."
   },
   {
     "id": "ics",
@@ -231,7 +231,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§10",
       "§13"
     ],
-    "scope": "PINNED test and fixture (test/ics.test.mjs, test/fixtures/ics-week.json): write src/core/ics.mjs only. Exports buildIcs({ sessions, titles, details, ifThenText, installId, exportCount, now, today, appVersion }) -> string, where titles maps session id to its title (SUMMARY), details maps session id to its item lines (DESCRIPTION = those lines plus the if-then text), now is the export time in epoch ms (DTSTAMP); and unfold(text). Output exactly as Section 10 lists: header lines (VERSION, PRODID -//Studora//Studora <appVersion>//EN, CALSCALE, METHOD), one VEVENT per session with status scheduled dated today or later, UID <installId>-<session id>, SEQUENCE = exportCount, DTSTART/DTEND via toUtcStamp from the dates module, one VALARM (ACTION:DISPLAY, TRIGGER:-PT10M, DESCRIPTION), CRLF after every line including the last, folding so no line exceeds 75 UTF-8 bytes (never splitting a character), and escaping of backslash, semicolon, comma and newline."
+    "scope": "Owns src/core/ics.mjs. Exports: buildIcs({ sessions, titles, details, ifThenText, installId, exportCount, now, today, appVersion }) -> string; unfold(text) -> string. PINNED test and fixture (test/ics.test.mjs, test/fixtures/ics-week.json): write src/core/ics.mjs only. Exports buildIcs({ sessions, titles, details, ifThenText, installId, exportCount, now, today, appVersion }) -> string, where titles maps session id to its title (SUMMARY), details maps session id to its item lines (DESCRIPTION = those lines plus the if-then text), now is the export time in epoch ms (DTSTAMP); and unfold(text). Output exactly as Section 10 lists: header lines (VERSION, PRODID -//Studora//Studora <appVersion>//EN, CALSCALE, METHOD), one VEVENT per session with status scheduled dated today or later, UID <installId>-<session id>, SEQUENCE = exportCount, DTSTART/DTEND via toUtcStamp from the dates module, one VALARM (ACTION:DISPLAY, TRIGGER:-PT10M, DESCRIPTION), CRLF after every line including the last, folding so no line exceeds 75 UTF-8 bytes (never splitting a character), and escaping of backslash, semicolon, comma and newline."
   },
   {
     "id": "stats",
@@ -251,7 +251,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "computeStats({ events, sessions, courses, today }) returning every stat in the Section 11 table (setup time, sessions done excluding skipped, back within 48 hrs, started before 1st final, active days, skips by reason), and statsCsv({ participant, events, stats }) producing the CSV with header participant,seq,at,type,data, RFC 4180 quoting, one row per event plus a final summary row. Fixture pilot-log is a small hand-built event log and session list whose expected stats are computed by hand from the table formulas (it includes skipped sessions to prove they count on neither side of Sessions done). The test also checks no course or topic name from the fixture appears in the CSV."
+    "scope": "Owns src/core/stats.mjs. Exports: computeStats({ events, sessions, courses, today }), statsCsv({ participant, events, stats }). computeStats({ events, sessions, courses, today }) returning every stat in the Section 11 table (setup time, sessions done excluding skipped, back within 48 hrs, started before 1st final, active days, skips by reason), and statsCsv({ participant, events, stats }) producing the CSV with header participant,seq,at,type,data, RFC 4180 quoting, one row per event plus a final summary row. Fixture pilot-log is a small hand-built event log and session list whose expected stats are computed by hand from the table formulas (it includes skipped sessions to prove they count on neither side of Sessions done). The test also checks no course or topic name from the fixture appears in the CSV."
   },
   {
     "id": "adapter",
@@ -270,7 +270,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "T-8",
       "§13"
     ],
-    "scope": "The StorageAdapter interface (adapter.mjs: STORE_NAMES and the typedef), createMemoryAdapter(schema) keeping each store as a Map with index lookups and all-or-nothing transaction (works on copies, commits only if the callback resolves), and openIdbAdapter(name, schema, migrations) wrapping indexedDB, which touches indexedDB only inside the function. Events use an auto-increment seq key in both backends. The test exercises the memory backend only: put/get/getAll-by-index/delete, and a throwing transaction leaves no writes visible."
+    "scope": "Owns src/data/adapter.mjs, memory.mjs, idb.mjs only (NOT repos.mjs). Exports: STORE_NAMES (adapter.mjs); createMemoryAdapter(schema) (memory.mjs); openIdbAdapter(name, schema, migrations) (idb.mjs). The StorageAdapter interface (adapter.mjs: STORE_NAMES and the typedef), createMemoryAdapter(schema) keeping each store as a Map with index lookups and all-or-nothing transaction (works on copies, commits only if the callback resolves), and openIdbAdapter(name, schema, migrations) wrapping indexedDB, which touches indexedDB only inside the function. Events use an auto-increment seq key in both backends. The test exercises the memory backend only: put/get/getAll-by-index/delete, and a throwing transaction leaves no writes visible."
   },
   {
     "id": "schema",
@@ -289,7 +289,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "T-10",
       "§13"
     ],
-    "scope": "schema.mjs exports SCHEMA_VERSION = 1 and the eight stores with keys and indexes from Section 5. migrations.mjs exports MIGRATIONS (ordered { version, up(tx) }) and runMigrations(adapter, migrations, targetVersion), which applies only steps above the stored version, in ascending order, in one transaction, and throws an Error with code schema_too_new when the stored version is newer. repos.mjs exports openDatabase(adapter), which creates stores and default meta keys (installId via crypto.randomUUID, installedAt, lastRolloverDate passed in), plus getMeta/setMeta helpers."
+    "scope": "Owns src/data/schema.mjs, migrations.mjs, repos.mjs. Exports: SCHEMA_VERSION, SCHEMA, META_DEFAULTS; MIGRATIONS, runMigrations(adapter, migrations, target); openDatabase(adapter, opts), getMeta(tx, key), setMeta(tx, key, value). schema.mjs exports SCHEMA_VERSION = 1 and the eight stores with keys and indexes from Section 5. migrations.mjs exports MIGRATIONS (ordered { version, up(tx) }) and runMigrations(adapter, migrations, targetVersion), which applies only steps above the stored version, in ascending order, in one transaction, and throws an Error with code schema_too_new when the stored version is newer. repos.mjs exports openDatabase(adapter), which creates stores and default meta keys (installId via crypto.randomUUID, installedAt, lastRolloverDate passed in), plus getMeta/setMeta helpers."
   },
   {
     "id": "eventLog",
@@ -307,7 +307,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "logEvent(tx, type, data, now) appends to the events store. It rejects any type not in the Section 11 table and any data value that is not a number, a boolean, or a 1-64 character string of [A-Za-z0-9_:-]. logAppOpened(tx, now) logs app_opened at most once per 30 minutes (reads the last app_opened event). Exports EVENT_TYPES. Tested against the memory backend."
+    "scope": "Owns src/services/eventLog.mjs. Exports: EVENT_TYPES, logEvent(tx, type, data, now), logAppOpened(tx, now). logEvent(tx, type, data, now) appends to the events store. It rejects any type not in the Section 11 table and any data value that is not a number, a boolean, or a 1-64 character string of [A-Za-z0-9_:-]. logAppOpened(tx, now) logs app_opened at most once per 30 minutes (reads the last app_opened event). Exports EVENT_TYPES. Tested against the memory backend."
   },
   {
     "id": "h",
@@ -324,7 +324,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§12",
       "§13"
     ],
-    "scope": "h(tag, props, ...children) builds DOM elements using a document passed in or the global one only when called; strings become text nodes, never HTML; class and event props supported; styles only through element.style properties. store.mjs exports createStore(initial) with get, set and subscribe/notify. The test runs in Node with a tiny fake document object to show h creates text nodes, and checks store subscribe/notify behaviour."
+    "scope": "Owns src/ui/h.mjs, src/ui/store.mjs. Exports: h(tag, props, ...children) (h.mjs); createStore(initial) returning { get, set, subscribe } (store.mjs). h(tag, props, ...children) builds DOM elements using a document passed in or the global one only when called; strings become text nodes, never HTML; class and event props supported; styles only through element.style properties. store.mjs exports createStore(initial) with get, set and subscribe/notify. The test runs in Node with a tiny fake document object to show h creates text nodes, and checks store subscribe/notify behaviour."
   },
   {
     "id": "theme",
@@ -345,7 +345,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§8",
       "§13"
     ],
-    "scope": "resolveTheme(setting, prefersDark) per Section 8, and applyTheme(doc, theme), which sets data-theme on the html element when called. tokens.css defines every token from the Section 8 table under both [data-theme=\"light\"] and [data-theme=\"dark\"], using the system font stack. base.css has resets, focus styles, 44px targets and reduced-motion rules. layout.css has the mobile-first breakpoints (single column, centred 560px from 600px, side rail from 1024px) and safe-area padding. No @font-face. The test checks resolveTheme and parses tokens.css for every token under both selectors."
+    "scope": "Owns src/ui/theme.mjs and src/styles/tokens.css, base.css, layout.css. Exports: resolveTheme(setting, prefersDark), applyTheme(doc, theme) (theme.mjs). resolveTheme(setting, prefersDark) per Section 8, and applyTheme(doc, theme), which sets data-theme on the html element when called. tokens.css defines every token from the Section 8 table under both [data-theme=\"light\"] and [data-theme=\"dark\"], using the system font stack. base.css has resets, focus styles, 44px targets and reduced-motion rules. layout.css has the mobile-first breakpoints (single column, centred 560px from 600px, side rail from 1024px) and safe-area padding. No @font-face. The test checks resolveTheme and parses tokens.css for every token under both selectors."
   },
   {
     "id": "router",
@@ -368,7 +368,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§8",
       "§13"
     ],
-    "scope": "router.mjs exports ROUTES, parseHash(hash), isValidParticipantCode(code) (P followed by two or more digits; rejects empty, lowercase, P1, names) and resolveRoute(hash, meta) applying the consent gate, onboarding redirects and the unknown-route fallback from Section 8; plus startRouter(win, onRoute), which uses window only when called. consentService.confirmConsent(adapter, code, now) saves consentConfirmedAt and participantCode and logs consent_confirmed. consentScreen.mjs exports renderConsent(root, deps). Tests cover T-43 to T-45 on the pure functions and confirmConsent on the memory backend."
+    "scope": "Owns src/ui/router.mjs, services/consentService.mjs, ui/screens/consentScreen.mjs. Exports: ROUTES, parseHash, isValidParticipantCode, resolveRoute(hash, meta), startRouter(win, onRoute); confirmConsent; renderConsent. router.mjs exports ROUTES, parseHash(hash), isValidParticipantCode(code) (P followed by two or more digits; rejects empty, lowercase, P1, names) and resolveRoute(hash, meta) applying the consent gate, onboarding redirects and the unknown-route fallback from Section 8; plus startRouter(win, onRoute), which uses window only when called. consentService.confirmConsent(adapter, code, now) saves consentConfirmedAt and participantCode and logs consent_confirmed. consentScreen.mjs exports renderConsent(root, deps). Tests cover T-43 to T-45 on the pure functions and confirmConsent on the memory backend."
   },
   {
     "id": "setupService",
@@ -389,7 +389,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "setupService.mjs exports the step validators (validateFinals(courses, topics, today), validateAvailability(slots), validateIfThen(plan)) enforcing the Section 8 continue rules, including rejecting an exam date of today or earlier, and the autosave functions saveFinals, saveAvailability (slots and maxSessionsPerDay) and saveIfThen, each writing in one transaction, plus startOnboarding logging onboarding_started. setupScreens.mjs exports renderWelcome, renderFinals, renderAvailability and renderIfThen (root, deps). Tests run the validators and show saved records survive a fresh read from the memory backend."
+    "scope": "Owns src/services/setupService.mjs, src/ui/screens/setupScreens.mjs. Exports: validateFinals, validateAvailability, validateIfThen, saveFinals, saveAvailability, saveIfThen, startOnboarding; renderWelcome, renderFinals. setupService.mjs exports the step validators (validateFinals(courses, topics, today), validateAvailability(slots), validateIfThen(plan)) enforcing the Section 8 continue rules, including rejecting an exam date of today or earlier, and the autosave functions saveFinals, saveAvailability (slots and maxSessionsPerDay) and saveIfThen, each writing in one transaction, plus startOnboarding logging onboarding_started. setupScreens.mjs exports renderWelcome, renderFinals, renderAvailability and renderIfThen (root, deps). Tests run the validators and show saved records survive a fresh read from the memory backend."
   },
   {
     "id": "planService",
@@ -414,7 +414,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "planService.mjs: previewPlan (normal and lighter), commitPlan (writes sessions and items, sets onboardingDone and planCommittedAt, logs plan_committed and onboarding_completed with duration, then calls platform persist() exactly once and saves meta.persistGranted), editAfterCommit (rebuilds with done and skipped work locked, sets planChangedSinceExport, logs plan_edited), and retryPersistOnBoot (asks again only while persistGranted is false and the app runs installed). storage.mjs wraps navigator.storage.persist inside a function. planScreens.mjs exports renderPlanPreview and renderFullPlan. Tests use the memory backend and a fake persist."
+    "scope": "Owns services/planService.mjs, platform/storage.mjs, ui/screens/planScreens.mjs. Exports: previewPlan, commitPlan, editAfterCommit, retryPersistOnBoot; requestPersist, isInstalled; renderPlanPreview, renderFullPlan. planService.mjs: previewPlan (normal and lighter), commitPlan (writes sessions and items, sets onboardingDone and planCommittedAt, logs plan_committed and onboarding_completed with duration, then calls platform persist() exactly once and saves meta.persistGranted), editAfterCommit (rebuilds with done and skipped work locked, sets planChangedSinceExport, logs plan_edited), and retryPersistOnBoot (asks again only while persistGranted is false and the app runs installed). storage.mjs wraps navigator.storage.persist inside a function. planScreens.mjs exports renderPlanPreview and renderFullPlan. Tests use the memory backend and a fake persist."
   },
   {
     "id": "sessionService",
@@ -438,7 +438,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "sessionService.mjs: startSession, pauseSession, resumeSession (logging session_started, session_paused, session_resumed), finishSession (stores selfScore 0-100, confidenceAfter 1-5, actualMinutes; marks items done; updates the topic's confidence; logs session_completed) and skipSession (status skipped with skipReason, items done, logs session_skipped, does not run repair; already_know also sets the topic confidence to 5). wakelock.mjs wraps the Screen Wake Lock inside functions. sessionScreens.mjs exports renderSession (timer, Pause/Resume, 3 retrieval steps, Skip, aria-live) and renderSessionDone. Tests use the memory backend."
+    "scope": "Owns services/sessionService.mjs, platform/wakelock.mjs, ui/screens/sessionScreens.mjs. Exports: startSession, pauseSession, resumeSession, finishSession, skipSession; createWakeLock; renderSession, renderSessionDone. sessionService.mjs: startSession, pauseSession, resumeSession (logging session_started, session_paused, session_resumed), finishSession (stores selfScore 0-100, confidenceAfter 1-5, actualMinutes; marks items done; updates the topic's confidence; logs session_completed) and skipSession (status skipped with skipReason, items done, logs session_skipped, does not run repair; already_know also sets the topic confidence to 5). wakelock.mjs wraps the Screen Wake Lock inside functions. sessionScreens.mjs exports renderSession (timer, Pause/Resume, 3 retrieval steps, Skip, aria-live) and renderSessionDone. Tests use the memory backend."
   },
   {
     "id": "recoveryService",
@@ -461,7 +461,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "recoveryService.mjs: runRollover (checkRollover then repairPlan if anything was missed, writes the result in one transaction, logs session_missed per change and plan_recovered, sets planChangedSinceExport when sessions moved), cantToday(sessionId) (marks it missed, logs session_missed with reason manual, runs repair), reportObstacle and acceptSuggestedPlan (log obstacle_reported and ifthen_updated). recoveryScreen.mjs exports renderRecovery, which uses classifyRecovery and the copy module. Tests use the memory backend."
+    "scope": "Owns src/services/recoveryService.mjs, src/ui/screens/recoveryScreen.mjs. Exports: runRollover, cantToday, reportObstacle, acceptSuggestedPlan; renderRecovery(root, deps). recoveryService.mjs: runRollover (checkRollover then repairPlan if anything was missed, writes the result in one transaction, logs session_missed per change and plan_recovered, sets planChangedSinceExport when sessions moved), cantToday(sessionId) (marks it missed, logs session_missed with reason manual, runs repair), reportObstacle and acceptSuggestedPlan (log obstacle_reported and ifthen_updated). recoveryScreen.mjs exports renderRecovery, which uses classifyRecovery and the copy module. Tests use the memory backend."
   },
   {
     "id": "exportService",
@@ -484,7 +484,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "files.mjs: chooseDelivery(canShareFiles) returning share or download, icsFileName(today), backupFileName(today), statsFileName(code, today) using the local date, and downloadBlob (DOM only inside the function). share.mjs: canShareFiles and shareFiles wrapping navigator inside functions. exportService.mjs: exportCalendar(adapter, platform, now, today) builds the .ics with the appVersion passed in (never imports version.mjs), increments icsExportCount, clears planChangedSinceExport, logs ics_exported, and delivers through the platform. Tests use the memory backend and a fake platform, and show a later repair or rebuild that moves a session sets the flag again."
+    "scope": "Owns services/exportService.mjs, platform/files.mjs, platform/share.mjs. Exports: exportCalendar; chooseDelivery, icsFileName, backupFileName, statsFileName, downloadBlob; canShareFiles, shareFiles. files.mjs: chooseDelivery(canShareFiles) returning share or download, icsFileName(today), backupFileName(today), statsFileName(code, today) using the local date, and downloadBlob (DOM only inside the function). share.mjs: canShareFiles and shareFiles wrapping navigator inside functions. exportService.mjs: exportCalendar(adapter, platform, now, today) builds the .ics with the appVersion passed in (never imports version.mjs), increments icsExportCount, clears planChangedSinceExport, logs ics_exported, and delivers through the platform. Tests use the memory backend and a fake platform, and show a later repair or rebuild that moves a session sets the flag again."
   },
   {
     "id": "backupService",
@@ -507,7 +507,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§10",
       "§13"
     ],
-    "scope": "backup.mjs: toBackup(data, meta) and summarizeBackup in the Section 10 JSON format. validate.mjs: validateBackup(json) returning { ok } or { ok: false, error: bad_json | not_studora | schema_too_new | invalid_record, store, index }, checking app, schemaVersion, every store present as an array, and each record's required fields and types. backupService.mjs: saveBackup (reads all stores in one transaction, updates lastBackupAt, logs backup_saved) and restoreBackup (validate, migrate older schemas, clear and refill every store in one transaction, log backup_restored; on any error existing data is untouched). Tests run the round trip between two memory databases and each rejection case. The backup's appVersion is passed in as a parameter (never imports version.mjs)."
+    "scope": "Owns services/backupService.mjs, core/backup.mjs, core/validate.mjs. Exports: saveBackup, restoreBackup; toBackup, summarizeBackup; validateBackup(json). backup.mjs: toBackup(data, meta) and summarizeBackup in the Section 10 JSON format. validate.mjs: validateBackup(json) returning { ok } or { ok: false, error: bad_json | not_studora | schema_too_new | invalid_record, store, index }, checking app, schemaVersion, every store present as an array, and each record's required fields and types. backupService.mjs: saveBackup (reads all stores in one transaction, updates lastBackupAt, logs backup_saved) and restoreBackup (validate, migrate older schemas, clear and refill every store in one transaction, log backup_restored; on any error existing data is untouched). Tests run the round trip between two memory databases and each rejection case. The backup's appVersion is passed in as a parameter (never imports version.mjs)."
   },
   {
     "id": "swRegister",
@@ -524,7 +524,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§9",
       "§13"
     ],
-    "scope": "shouldShowUpdateBanner(hasWaitingWorker, sessions), true only when a worker is waiting and no session is in_progress, and registerServiceWorker(nav, onUpdateReady), which registers ./sw.js with updateViaCache none, posts SKIP_WAITING on request and reloads on controllerchange, using navigator only when called."
+    "scope": "Owns src/platform/swRegister.mjs. Exports: shouldShowUpdateBanner(hasWaitingWorker, sessions), registerServiceWorker(nav, onUpdateReady). shouldShowUpdateBanner(hasWaitingWorker, sessions), true only when a worker is waiting and no session is in_progress, and registerServiceWorker(nav, onUpdateReady), which registers ./sw.js with updateViaCache none, posts SKIP_WAITING on request and reloads on controllerchange, using navigator only when called."
   },
   {
     "id": "installCard",
@@ -544,7 +544,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§9",
       "§13"
     ],
-    "scope": "decideInstallUi({ committed, installed, promptAvailable, isIosSafari, iosCardDismissed }) returning none, button or ios_card per Section 9, plus renderInstallCard. todayScreen.mjs exports renderToday: today's sessions with Start, Skip and Can't today, the if-then card, finals countdown and the install UI; at 1024px and wider the week shows beside today's sessions."
+    "scope": "Owns src/ui/components/installCard.mjs, src/ui/screens/todayScreen.mjs. Exports: decideInstallUi(state), renderInstallCard(root, deps); renderToday(root, deps). decideInstallUi({ committed, installed, promptAvailable, isIosSafari, iosCardDismissed }) returning none, button or ios_card per Section 9, plus renderInstallCard. todayScreen.mjs exports renderToday: today's sessions with Start, Skip and Can't today, the if-then card, finals countdown and the install UI; at 1024px and wider the week shows beside today's sessions."
   },
   {
     "id": "dataScreen",
@@ -565,7 +565,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§11",
       "§13"
     ],
-    "scope": "needsBackupReminder(now, planCommittedAt, lastBackupAt): true when there is no backup and the plan was committed more than 2 days ago, or the last backup is more than 7 days old. renderData(root, deps): calendar export with the plan-changed prompt, save and restore backup (with privacy note and confirmation summary), Light/Dark/System theme choice, pilot stats, stats CSV export and the appVersion passed in through deps (never imports version.mjs)."
+    "scope": "Owns src/ui/screens/dataScreen.mjs. Exports: needsBackupReminder(now, planCommittedAt, lastBackupAt), renderData(root, deps). needsBackupReminder(now, planCommittedAt, lastBackupAt): true when there is no backup and the plan was committed more than 2 days ago, or the last backup is more than 7 days old. renderData(root, deps): calendar export with the plan-changed prompt, save and restore backup (with privacy note and confirmation summary), Light/Dark/System theme choice, pilot stats, stats CSV export and the appVersion passed in through deps (never imports version.mjs)."
   },
   {
     "id": "main",
@@ -588,7 +588,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§13",
       "§14"
     ],
-    "scope": "index.html: the Section 12 CSP meta tag, manifest link, apple-touch icon, two theme-color meta tags, the three stylesheets, a single <script type=module src=./src/main.mjs>, no inline script or style attribute, relative paths only. manifest.webmanifest exactly as the Section 9 table (relative start_url ./#/today and scope ./, the three seeded icons). src/main.mjs exports boot(win), which loads ./version.mjs with a dynamic import() inside boot (never at module top level, because release-checks creates that file last) passes appVersion to the services and screens, and follows the Section 4 boot sequence (open IndexedDB, migrations, consent and onboarding routing, rollover, visibilitychange and midnight re-checks, app_opened, service-worker registration), and calls boot only when a window global exists. The test checks the manifest values and that every listed icon exists, and reads index.html and main.mjs as text (it does not import main.mjs)."
+    "scope": "Owns index.html, manifest.webmanifest, src/main.mjs. Exports: boot(win) (main.mjs). index.html: the Section 12 CSP meta tag, manifest link, apple-touch icon, two theme-color meta tags, the three stylesheets, a single <script type=module src=./src/main.mjs>, no inline script or style attribute, relative paths only. manifest.webmanifest exactly as the Section 9 table (relative start_url ./#/today and scope ./, the three seeded icons). src/main.mjs exports boot(win), which loads ./version.mjs with a dynamic import() inside boot (never at module top level, because release-checks creates that file last) passes appVersion to the services and screens, and follows the Section 4 boot sequence (open IndexedDB, migrations, consent and onboarding routing, rollover, visibilitychange and midnight re-checks, app_opened, service-worker registration), and calls boot only when a window global exists. The test checks the manifest values and that every listed icon exists, and reads index.html and main.mjs as text (it does not import main.mjs)."
   },
   {
     "id": "release-checks",
@@ -629,7 +629,7 @@ The engine fixtures are small enough to work out by hand from the Section 6 rule
       "§13",
       "§14"
     ],
-    "scope": "src/version.mjs exports APP_VERSION = '1.0.0' (semver); it is the single source of the app version. sw.js: a classic script (no exports) with const VERSION equal to APP_VERSION, a cache named studora-<VERSION>, and the precache JSON array between /* precache:start */ and /* precache:end */ listing exactly ./, index.html, manifest.webmanifest, every file under src/ and every file under icons/. It handles install, activate (delete other studora- caches, claim), fetch (same-origin GET cache-first, navigation falls back to index.html) and the SKIP_WAITING message, and never touches indexedDB. The test does the whole-repo static checks with node:fs: relative imports only, no package dependencies, // @ts-check first lines, the typedef names in types.mjs, no HTML-injection APIs, layering, no font files, precache list equals disk, sw VERSION, CSP directives and no inline script or style attribute, no network APIs under src/, the 250 KB size budget, and no root-relative URLs."
+    "scope": "Owns sw.js, src/version.mjs. Exports: APP_VERSION (version.mjs). sw.js is a classic script with no exports (globals VERSION and PRECACHE). src/version.mjs exports APP_VERSION = '1.0.0' (semver); it is the single source of the app version. sw.js: a classic script (no exports) with const VERSION equal to APP_VERSION, a cache named studora-<VERSION>, and the precache JSON array between /* precache:start */ and /* precache:end */ listing exactly ./, index.html, manifest.webmanifest, every file under src/ and every file under icons/. It handles install, activate (delete other studora- caches, claim), fetch (same-origin GET cache-first, navigation falls back to index.html) and the SKIP_WAITING message, and never touches indexedDB. The test does the whole-repo static checks with node:fs: relative imports only, no package dependencies, // @ts-check first lines, the typedef names in types.mjs, no HTML-injection APIs, layering, no font files, precache list equals disk, sw VERSION, CSP directives and no inline script or style attribute, no network APIs under src/, the 250 KB size budget, and no root-relative URLs."
   }
 ]
 ```

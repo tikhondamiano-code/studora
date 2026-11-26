@@ -1,7 +1,6 @@
 {
   "dates": {
     "exports": [
-      "/** src/types.mjs: typedefs only (ISODate, Minutes, Confidence, Course, Topic, Slot, IfThenPlan, ItemKind, WorkItem, Session, StudoraEvent, EngineConfig, PlanInput, PlanResult, StoreName, StorageAdapter) */",
       "export function addDays(date, n)",
       "export function diffDays(a, b)",
       "export function weekday(date)",
@@ -11,135 +10,125 @@
     ],
     "depends_on": [],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/"
     ]
   },
   "adapter": {
     "exports": [
       "export const STORE_NAMES",
       "export function createMemoryAdapter(schema)",
-      "export function createIdbAdapter(schema, idbFactory, dbName)",
-      "/** src/data/repos.mjs */ export function getMeta(db, key)",
-      "export function setMeta(db, key, value)",
-      "export function getAllMeta(db)",
-      "export function readAll(db)",
-      "export function replaceAll(db, data)"
+      "export function openIdbAdapter(name, schema, migrations)"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../platform/",
-      "../core/plan.mjs"
+      "ui/",
+      "services/",
+      "platform/",
+      "data/schema.mjs",
+      "data/repos.mjs",
+      "data/migrations.mjs"
     ]
   },
   "copy": {
     "exports": [
-      "export const OBSTACLES",
       "export const OBSTACLE_KEYS",
-      "export const OBSTACLE_LABELS",
-      "export const MOVED_TITLE",
-      "export const ON_TRACK_TEXT",
-      "export const AT_RISK_TEXT",
-      "export const ADD_SLOT_LABEL",
-      "export const RAISE_CAP_LABEL",
-      "export const WELCOME_BACK_TITLE",
-      "export const WELCOME_BACK_TEXT",
-      "export const OBSTACLE_QUESTION"
+      "export const OBSTACLES",
+      "export const RECOVERY_COPY"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/"
     ]
   },
   "h": {
     "exports": [
       "export function h(tag, props, ...children)",
-      "/** src/ui/store.mjs */ export function createStore(initialState)"
+      "export function createStore(initial)"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../services/",
-      "../data/",
-      "../platform/",
-      "./screens/"
+      "services/",
+      "data/",
+      "platform/",
+      "ui/screens/",
+      "ui/components/",
+      "ui/router.mjs"
     ]
   },
   "ics": {
     "exports": [
-      "export function buildIcs({ sessions, titles, details, ifThenText, installId, exportCount, now, today, appVersion })"
+      "export function buildIcs({ sessions, titles, details, ifThenText, installId, exportCount, now, today, appVersion })",
+      "export function unfold(text)"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/",
-      "../version.mjs"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/",
+      "version.mjs"
     ]
   },
   "plan": {
     "exports": [
-      "/** src/core/plan.mjs */ export function buildPlan(input)",
-      "export function expandSlots(slots, fromDate, toDate, nowMinutes, today, sessionMinutes)",
-      "export function sessionTitle(session, items, topics, courses)",
-      "/** src/core/config.mjs */ export const DEFAULT_CONFIG",
-      "/** src/core/risk.mjs */ export function computeRisk(courses, items, dropped)"
+      "export function buildPlan(input)",
+      "export function sessionTitle(sessionItems, topics, courses)",
+      "export const DEFAULT_CONFIG",
+      "export function computeRisk(items, courses)"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/",
-      "./repair.mjs"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/",
+      "core/repair.mjs"
     ]
   },
   "rollover": {
     "exports": [
       "export function checkRollover({ sessions, today, lastRolloverDate })",
-      "export function classifyRecovery({ sessions, today, riskChanges, risk })"
+      "export function classifyRecovery({ sessions, riskBefore, riskAfter, today })"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/",
-      "./repair.mjs"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/"
     ]
   },
   "stats": {
     "exports": [
       "export function computeStats({ events, sessions, courses, today })",
-      "export function statsCsv({ participantCode, events, stats })"
+      "export function statsCsv({ participant, events, stats })"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/"
     ]
   },
   "swRegister": {
@@ -151,46 +140,47 @@
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/"
+      "ui/",
+      "services/",
+      "data/"
     ]
   },
   "timer": {
     "exports": [
-      "/** src/core/timer.mjs */ export function timeLeftMs(session, now)",
+      "export function timeLeftMs(session, now)",
       "export function pause(session, now)",
       "export function resume(session, now)",
-      "/** src/platform/clock.mjs */ export const clock",
-      "/** src/platform/storage.mjs */ export function persist(nav)",
-      "export function isInstalled(win)",
-      "/** src/platform/wakelock.mjs */ export function createWakeLock(nav)"
+      "export const clock"
     ],
     "depends_on": [
       "dates"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/storage.mjs",
+      "platform/wakelock.mjs"
     ]
   },
   "schema": {
     "exports": [
-      "/** src/data/schema.mjs */ export const SCHEMA_VERSION",
+      "export const SCHEMA_VERSION",
       "export const SCHEMA",
       "export const META_DEFAULTS",
-      "/** src/data/migrations.mjs */ export const MIGRATIONS",
-      "export function runMigrations(adapter, migrations, targetVersion)",
-      "export function initDatabase(adapter, { now, today, installId })"
+      "export const MIGRATIONS",
+      "export function runMigrations(adapter, migrations, target)",
+      "export function openDatabase(adapter, opts)",
+      "export function getMeta(tx, key)",
+      "export function setMeta(tx, key, value)"
     ],
     "depends_on": [
       "adapter"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../platform/"
+      "ui/",
+      "services/",
+      "platform/"
     ]
   },
   "theme": {
@@ -202,10 +192,11 @@
       "h"
     ],
     "forbidden_imports": [
-      "../services/",
-      "../data/",
-      "../platform/",
-      "./screens/"
+      "services/",
+      "data/",
+      "platform/",
+      "ui/screens/",
+      "ui/components/"
     ]
   },
   "repair": {
@@ -216,10 +207,10 @@
       "plan"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../services/",
-      "../data/",
-      "../platform/"
+      "ui/",
+      "services/",
+      "data/",
+      "platform/"
     ]
   },
   "eventLog": {
@@ -232,8 +223,10 @@
       "schema"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../platform/"
+      "ui/",
+      "platform/",
+      "services/consentService.mjs",
+      "services/planService.mjs"
     ]
   },
   "router": {
@@ -242,31 +235,33 @@
       "export function parseHash(hash)",
       "export function isValidParticipantCode(code)",
       "export function resolveRoute(hash, meta)",
-      "export function startRouter(win, getMeta, onRoute)",
-      "/** src/services/consentService.mjs */ export function confirmConsent(db, { signed, participantCode }, now)",
-      "/** src/ui/screens/consentScreen.mjs */ export function renderConsent(root, deps)"
+      "export function startRouter(win, onRoute)",
+      "export function confirmConsent(adapter, { agreed, participantCode }, now)",
+      "export function renderConsent(root, deps)"
     ],
     "depends_on": [
       "h",
       "eventLog"
     ],
     "forbidden_imports": [
-      "../platform/",
-      "../data/idb.mjs",
-      "./screens/setupScreens.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "ui/screens/setupScreens.mjs",
+      "services/setupService.mjs",
+      "services/planService.mjs",
+      "main.mjs"
     ]
   },
   "setupService": {
     "exports": [
-      "/** src/services/setupService.mjs */ export function validateFinals(courses, topics, today)",
+      "export function validateFinals(courses, topics, today)",
       "export function validateAvailability(slots)",
-      "export function validateIfThen(plan)",
-      "export function startOnboarding(db, now)",
-      "export function loadSetup(db)",
-      "export function saveFinals(db, courses, topics)",
-      "export function saveAvailability(db, slots, maxSessionsPerDay)",
-      "export function saveIfThen(db, ifThenPlan)",
-      "/** src/ui/screens/setupScreens.mjs */ export function renderWelcome(root, deps)",
+      "export function validateIfThen(ifThenPlan)",
+      "export function saveFinals(adapter, { courses, topics }, now)",
+      "export function saveAvailability(adapter, { slots, maxSessionsPerDay, sessionMinutes }, now)",
+      "export function saveIfThen(adapter, ifThenPlan, now)",
+      "export function startOnboarding(adapter, now)",
+      "export function renderWelcome(root, deps)",
       "export function renderFinals(root, deps)",
       "export function renderAvailability(root, deps)",
       "export function renderIfThen(root, deps)"
@@ -276,66 +271,69 @@
       "dates"
     ],
     "forbidden_imports": [
-      "../platform/",
-      "../data/idb.mjs",
-      "../../data/idb.mjs",
-      "./planService.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "services/planService.mjs",
+      "ui/screens/planScreens.mjs",
+      "main.mjs"
     ]
   },
   "planService": {
     "exports": [
-      "/** src/services/planService.mjs */ export function previewPlan(db, { today, nowMinutes, lighter })",
-      "export function commitPlan(db, { today, nowMinutes, now, lighter, persist })",
-      "export function editPlan(db, changes, { today, nowMinutes, now })",
-      "export function requestPersistOnBoot(db, { installed, persist })",
-      "export function loadPlanView(db)",
-      "/** src/ui/screens/planScreens.mjs */ export function renderPlanPreview(root, deps)",
-      "export function renderPlan(root, deps)"
+      "export function previewPlan(adapter, { now, lighter })",
+      "export function commitPlan(adapter, { now, lighter, persist })",
+      "export function editAfterCommit(adapter, changes, now)",
+      "export function retryPersistOnBoot(adapter, { persist, installed })",
+      "export function requestPersist(nav)",
+      "export function isInstalled(win)",
+      "export function renderPlanPreview(root, deps)",
+      "export function renderFullPlan(root, deps)"
     ],
     "depends_on": [
       "plan",
       "setupService"
     ],
     "forbidden_imports": [
-      "../platform/",
-      "../data/idb.mjs",
-      "../../data/idb.mjs",
-      "./sessionService.mjs",
-      "./recoveryService.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "services/sessionService.mjs",
+      "services/recoveryService.mjs",
+      "services/exportService.mjs",
+      "main.mjs"
     ]
   },
   "exportService": {
     "exports": [
-      "/** src/platform/files.mjs */ export function chooseDelivery(canShareFiles)",
-      "export function icsFileName(today)",
-      "export function backupFileName(today)",
-      "export function statsFileName(code, today)",
-      "export function downloadBlob(blob, fileName)",
-      "/** src/platform/share.mjs */ export function canShareFiles(nav, files)",
-      "export function shareFiles(nav, files)",
-      "export function deliverFile(nav, { content, fileName, mimeType })",
-      "/** src/services/exportService.mjs */ export function exportCalendar(db, { now, today, appVersion, deliver })",
-      "export function exportStats(db, { today, deliver, now })"
+      "export function exportCalendar(adapter, { now, deliver })",
+      "export function chooseDelivery(canShareFiles)",
+      "export function icsFileName(now)",
+      "export function backupFileName(now)",
+      "export function statsFileName(participantCode, now)",
+      "export function downloadBlob(doc, blob, fileName)",
+      "export function canShareFiles(nav, files)",
+      "export function shareFiles(nav, files)"
     ],
     "depends_on": [
       "ics",
       "planService"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../data/idb.mjs",
-      "./backupService.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "services/backupService.mjs",
+      "ui/screens/dataScreen.mjs",
+      "main.mjs"
     ]
   },
   "sessionService": {
     "exports": [
-      "/** src/services/sessionService.mjs */ export function startSession(db, sessionId, now)",
-      "export function pauseSession(db, sessionId, now)",
-      "export function resumeSession(db, sessionId, now)",
-      "export function finishSession(db, sessionId, { selfScore, confidenceAfter, actualMinutes }, now)",
-      "export function skipSession(db, sessionId, reason, now)",
-      "export function loadSession(db, sessionId)",
-      "/** src/ui/screens/sessionScreens.mjs */ export function renderSession(root, deps)",
+      "export function startSession(adapter, sessionId, now)",
+      "export function pauseSession(adapter, sessionId, now)",
+      "export function resumeSession(adapter, sessionId, now)",
+      "export function finishSession(adapter, sessionId, { selfScore, confidenceAfter }, now)",
+      "export function skipSession(adapter, sessionId, reason, now)",
+      "export function createWakeLock(nav)",
+      "export function renderSession(root, deps)",
       "export function renderSessionDone(root, deps)"
     ],
     "depends_on": [
@@ -343,20 +341,22 @@
       "planService"
     ],
     "forbidden_imports": [
-      "../data/idb.mjs",
-      "../../data/idb.mjs",
-      "./recoveryService.mjs",
-      "../core/repair.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "core/repair.mjs",
+      "services/recoveryService.mjs",
+      "ui/screens/recoveryScreen.mjs",
+      "ui/screens/todayScreen.mjs",
+      "main.mjs"
     ]
   },
   "backupService": {
     "exports": [
-      "/** src/core/backup.mjs */ export function toBackup(data, meta)",
+      "export function saveBackup(adapter, { now, deliver })",
+      "export function restoreBackup(adapter, text, { confirm, now })",
+      "export function toBackup(data, meta)",
       "export function summarizeBackup(backup)",
-      "/** src/core/validate.mjs */ export function validateBackup(json)",
-      "/** src/services/backupService.mjs */ export function saveBackup(db, { now, today, appVersion, deliver })",
-      "export function prepareRestore(text)",
-      "export function restoreBackup(db, backup, now)"
+      "export function validateBackup(json)"
     ],
     "depends_on": [
       "schema",
@@ -364,17 +364,19 @@
       "exportService"
     ],
     "forbidden_imports": [
-      "../ui/",
-      "../data/idb.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "ui/",
+      "main.mjs"
     ]
   },
   "recoveryService": {
     "exports": [
-      "/** src/services/recoveryService.mjs */ export function runRollover(db, { today, nowMinutes, now })",
-      "export function cantToday(db, sessionId, { today, nowMinutes, now })",
-      "export function reportObstacle(db, obstacleKey, now)",
-      "export function updateIfThen(db, { obstacle, ifText, thenText }, now)",
-      "/** src/ui/screens/recoveryScreen.mjs */ export function renderRecovery(root, deps)"
+      "export function runRollover(adapter, now)",
+      "export function cantToday(adapter, sessionId, now)",
+      "export function reportObstacle(adapter, obstacleKey, now)",
+      "export function acceptSuggestedPlan(adapter, { obstacle, ifText, thenText }, now)",
+      "export function renderRecovery(root, deps)"
     ],
     "depends_on": [
       "repair",
@@ -383,10 +385,11 @@
       "sessionService"
     ],
     "forbidden_imports": [
-      "../data/idb.mjs",
-      "../../data/idb.mjs",
-      "../platform/",
-      "../../platform/"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "ui/screens/todayScreen.mjs",
+      "ui/screens/dataScreen.mjs",
+      "main.mjs"
     ]
   },
   "dataScreen": {
@@ -401,30 +404,32 @@
       "theme"
     ],
     "forbidden_imports": [
-      "../../data/idb.mjs",
-      "../../core/ics.mjs",
-      "../../core/validate.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "ui/screens/todayScreen.mjs",
+      "main.mjs"
     ]
   },
   "installCard": {
     "exports": [
-      "/** src/ui/components/installCard.mjs */ export function decideInstallUi({ committed, installed, promptAvailable, isIosSafari, iosCardDismissed })",
+      "export function decideInstallUi({ committed, installed, promptAvailable, isIosSafari, iosCardDismissed })",
       "export function renderInstallCard(root, deps)",
-      "/** src/ui/screens/todayScreen.mjs */ export function renderToday(root, deps)"
+      "export function renderToday(root, deps)"
     ],
     "depends_on": [
       "sessionService",
       "recoveryService"
     ],
     "forbidden_imports": [
-      "../../data/",
-      "../../core/repair.mjs",
-      "../../core/plan.mjs"
+      "data/idb.mjs",
+      "data/memory.mjs",
+      "ui/screens/dataScreen.mjs",
+      "main.mjs"
     ]
   },
   "main": {
     "exports": [
-      "/** src/main.mjs */ export function boot(env)"
+      "export function boot(win)"
     ],
     "depends_on": [
       "installCard",
@@ -432,20 +437,24 @@
       "swRegister"
     ],
     "forbidden_imports": [
-      "./core/repair.mjs",
-      "./core/ics.mjs",
-      "../test/"
+      "data/memory.mjs",
+      "test/"
     ]
   },
   "release-checks": {
     "exports": [
-      "/** src/version.mjs */ export const APP_VERSION"
+      "export const APP_VERSION"
     ],
     "depends_on": [
       "main"
     ],
     "forbidden_imports": [
-      "../test/"
+      "main.mjs",
+      "ui/",
+      "services/",
+      "data/",
+      "core/",
+      "platform/"
     ]
   }
 }
