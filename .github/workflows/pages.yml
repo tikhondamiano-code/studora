@@ -1,0 +1,42 @@
+# Deploy Studora to GitHub Pages. There is no build step (spec Section 14): the site is the app files
+# exactly as they are in the repository. Only what the app serves is published -- docs/ and test/ stay
+# out, and the published set matches sw.js's precache list (./, index.html, manifest, src/, icons/).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the Node test suite
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node test/run.mjs
+      - name: Collect the app files
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js icons src _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
