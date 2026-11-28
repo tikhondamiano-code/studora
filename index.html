@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Studora</title>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F5F1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121318">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-180.png">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/layout.css">
+  <script type="module" src="./src/main.mjs"></script>
+</head>
+<body>
+  <button type="button" id="update-banner" hidden>Update available</button>
+  <div class="app">
+    <nav class="app-nav" aria-label="Main" hidden>
+      <a href="#/today">Today</a>
+      <a href="#/plan">Plan</a>
+      <a href="#/data">Data</a>
+    </nav>
+    <main class="app-main"></main>
+  </div>
+</body>
+</html>
