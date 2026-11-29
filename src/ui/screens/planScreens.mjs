@@ -26,9 +26,12 @@ function tools(root, deps) {
     el: (/** @type {string} */ tag, /** @type {any} */ props, /** @type {any[]} */ ...children) =>
       h(tag, document ? { ...props, document } : props, ...children),
     now: () => (deps.now ? deps.now() : Date.now()),
+    // Like h(): conditional children (`flag && el(...)`) yield false/null, which a real DOM rejects.
     show: (/** @type {any[]} */ ...nodes) => {
       root.textContent = '';
-      for (const node of nodes) root.appendChild(node);
+      for (const node of nodes.flat(Infinity)) {
+        if (node && typeof node === 'object') root.appendChild(node);
+      }
     },
   };
 }
