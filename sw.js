@@ -2,7 +2,7 @@
 // A classic script with no imports and no exports. It never touches student data.
 
 // Must equal APP_VERSION in src/version.mjs.
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE = `studora-${VERSION}`;
 
 // A JSON array between the markers: tests read it and compare it with the files on disk.

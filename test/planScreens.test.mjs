@@ -11,7 +11,8 @@ import { SCHEMA } from '../src/data/schema.mjs';
 import { confirmConsent } from '../src/services/consentService.mjs';
 import * as setup from '../src/services/setupService.mjs';
 import { addDays, todayLocal } from '../src/core/dates.mjs';
-import { renderPlanPreview } from '../src/ui/screens/planScreens.mjs';
+import { renderPlanPreview, renderFullPlan } from '../src/ui/screens/planScreens.mjs';
+import { commitPlan } from '../src/services/planService.mjs';
 
 function strictDocument() {
   const isNode = (n) => n !== null && typeof n === 'object' && typeof n.nodeType === 'number';
@@ -80,4 +81,35 @@ if (lighter) {
   await settle();
   assert(root.textContent.includes('Lighter plan'), '§8 "Make it lighter" renders the lighter preview in a strict DOM');
   assert(!buttonNamed(root, 'Make it lighter'), '§8 the lighter preview no longer offers "Make it lighter"');
+}
+
+// Plan screen, "When you are free": slots are listed in day order, not storage order.
+// Storage returns slots by id; these ids make key order Thu, Wed, Mon, Tue, Fri (as seen in the pilot).
+{
+  const db = createMemoryAdapter(SCHEMA);
+  await confirmConsent(db, { agreed: true, participantCode: 'P02' }, now);
+  await setup.startOnboarding(db, now);
+  const cid = crypto.randomUUID();
+  await setup.saveFinals(db, {
+    courses: [{ id: cid, name: 'History', color: 'blue', examDate: addDays(today, 21), confidence: 3, createdAt: now }],
+    topics: [{ id: crypto.randomUUID(), name: 'WW1', courseId: cid, order: 0 }],
+  }, now);
+  const byId = { a: 4, b: 3, c: 1, d: 2, e: 5 };
+  await setup.saveAvailability(db, {
+    slots: Object.entries(byId).map(([id, weekday]) => ({ id, weekday, start: 960, end: 1020 })),
+    maxSessionsPerDay: 2,
+  }, now);
+  await commitPlan(db, { now, lighter: false });
+
+  const planRoot = strictDocument().createElement('main');
+  await renderFullPlan(planRoot, { adapter: db, document: planRoot.ownerDocument ?? strictDocument(), now: () => now });
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const picked = [];
+  const walk = (n) => {
+    if (n.tagName === 'option' && n.selected && days.includes(n.textContent)) picked.push(n.textContent);
+    for (const c of n.childNodes ?? []) walk(c);
+  };
+  walk(planRoot);
+  assert(picked.join(',') === 'Monday,Tuesday,Wednesday,Thursday,Friday',
+    `§8 Plan screen lists free times in day order (got ${picked.join(',')})`);
 }

@@ -144,7 +144,9 @@ export async function renderFullPlan(root, deps) {
   const draft = {
     courses: saved.courses.map((/** @type {any} */ c) => ({ ...c })),
     topics: saved.topics.map((/** @type {any} */ t) => ({ ...t })).sort((/** @type {any} */ a, /** @type {any} */ b) => a.order - b.order),
-    slots: saved.slots.map((/** @type {any} */ s) => ({ ...s })),
+    // Storage returns slots in id order (random UUIDs); show them Sunday→Saturday like setup does.
+    slots: saved.slots.map((/** @type {any} */ s) => ({ ...s }))
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => a.weekday - b.weekday || a.start - b.start),
   };
   const message = el('p', { class: 'error', role: 'alert' });
   let saving = false;
