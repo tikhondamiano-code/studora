@@ -3,7 +3,7 @@ import { h } from '../h.mjs';
 import { addDays, diffDays, todayLocal } from '../../core/dates.mjs';
 import { sessionTitle } from '../../core/plan.mjs';
 import { startSession, skipSession } from '../../services/sessionService.mjs';
-import { cantToday } from '../../services/recoveryService.mjs';
+import { cantToday, getCatchUpDates } from '../../services/recoveryService.mjs';
 import { renderInstallCard } from '../components/installCard.mjs';
 
 const WIDE_QUERY = '(min-width: 1024px)';
@@ -36,6 +36,7 @@ export async function renderToday(root, deps) {
     const [sessions, courses, topics, items, ifThenPlans] = await Promise.all(
       ['sessions', 'courses', 'topics', 'workItems', 'ifThenPlans'].map((store) => adapter.getAll(store)),
     );
+    const catchUp = new Set(await getCatchUpDates(adapter, now()));
     const ordered = [...sessions].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
     const courseOf = (session) => courses.find((c) => c.id === session.courseId);
     const titleOf = (session) => {
@@ -86,8 +87,10 @@ export async function renderToday(root, deps) {
       el('h2', {}, "Today's sessions"),
       todays.length
         ? el('ul', {}, todays.map((s) => el('li', { class: `card session course-${courseOf(s)?.color ?? 'grey'}` },
+          el('div', { class: 'session-head' },
+            el('span', { class: `chip course-${courseOf(s)?.color ?? 'grey'}` }, courseOf(s)?.name ?? ''),
+            el('span', {}, `${clockTime(s.start)} \u00b7 ${s.minutes} min \u00b7 ${STATUS_LABELS[s.status]}`)),
           el('h3', {}, titleOf(s)),
-          el('p', {}, `${clockTime(s.start)} \u00b7 ${s.minutes} min \u00b7 ${courseOf(s)?.name ?? ''} \u00b7 ${STATUS_LABELS[s.status]}`),
           actions(s))))
         : el('p', {}, 'No sessions today. Enjoy the break.'));
 
@@ -111,7 +114,9 @@ export async function renderToday(root, deps) {
           el('h3', {}, dayName(date)),
           found.length
             ? el('ul', {}, found.map((s) => el('li', {}, `${clockTime(s.start)} ${titleOf(s)}`)))
-            : el('p', {}, 'Free'));
+            : catchUp.has(date)
+              ? el('p', { class: 'catch-up' }, 'Catch-up day (empty unless you miss one)')
+              : el('p', {}, 'Free'));
       }));
 
     const install = el('div', { class: 'today-install' });

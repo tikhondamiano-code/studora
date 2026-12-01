@@ -5,6 +5,8 @@ import { computeRisk } from '../../core/risk.mjs';
 import { addDays, weekday, todayLocal } from '../../core/dates.mjs';
 import { validateFinals, validateAvailability } from '../../services/setupService.mjs';
 import { previewPlan, commitPlan, editAfterCommit } from '../../services/planService.mjs';
+import { getCatchUpDates } from '../../services/recoveryService.mjs';
+import { getMeta } from '../../data/repos.mjs';
 
 /**
  * @typedef {Object} PlanScreenDeps
@@ -46,11 +48,21 @@ function parseClock(text) {
   return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
 }
 
-/** Week-by-week list of sessions; weeks start on Monday. @param {any} el @param {any} plan */
-function weekList(el, { sessions, items, courses, topics }) {
+const CATCH_UP = 'Catch-up day (empty unless you miss one)';
+
+/**
+ * Week-by-week list of sessions; weeks start on Monday. Empty catch-up days are listed too,
+ * so a free day with no sessions is explained rather than looking like a gap.
+ * @param {any} el @param {any} plan @param {string[]} [catchUp]
+ */
+function weekList(el, { sessions, items, courses, topics }, catchUp = []) {
   /** @type {Map<string, any[]>} */
   const weeks = new Map();
-  const ordered = [...sessions].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+  const busy = new Set(sessions.map((/** @type {any} */ s) => s.date));
+  const lastSession = sessions.reduce((/** @type {string} */ m, /** @type {any} */ s) => (s.date > m ? s.date : m), '');
+  const empties = catchUp.filter((d) => !busy.has(d) && d <= lastSession)
+    .map((date) => ({ date, start: -1, catchUp: true }));
+  const ordered = [...sessions, ...empties].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
   for (const session of ordered) {
     const monday = addDays(session.date, -((weekday(session.date) + 6) % 7));
     const list = weeks.get(monday) ?? [];
@@ -58,6 +70,10 @@ function weekList(el, { sessions, items, courses, topics }) {
     weeks.set(monday, list);
   }
   const row = (/** @type {any} */ session) => {
+    if (session.catchUp) {
+      return el('li', { class: 'catch-up' },
+        el('span', null, `${DAYS[weekday(session.date)]} ${session.date}`), CATCH_UP);
+    }
     const own = items.filter((/** @type {any} */ i) => i.sessionId === session.id)
       .sort((/** @type {any} */ a, /** @type {any} */ b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
     const course = courses.find((/** @type {any} */ c) => c.id === session.courseId);
@@ -65,7 +81,7 @@ function weekList(el, { sessions, items, courses, topics }) {
     const others = own.slice(1).map((/** @type {any} */ item) => el('li', null, sessionTitle([item], topics, courses)));
     return el('li', { class: ['session', course && `course-${course.color}`] },
       el('span', null, `${DAYS[weekday(session.date)]} ${session.date}, ${clockText(session.start)}`),
-      el('strong', null, title),
+      el('strong', null, course && el('span', { class: `chip course-${course.color}` }, course.name), ' ', title),
       session.status !== 'scheduled' && el('span', { class: 'status' }, session.status.replace('_', ' ')),
       course && others.length > 0 && el('ul', null, others));
   };
@@ -106,11 +122,14 @@ export async function renderPlanPreview(root, deps) {
     const plan = await previewPlan(deps.adapter, { now: now(), lighter });
     const perDay = Math.round(plan.stats.avgMinutesPerDay);
     show(
+      el('div', { class: 'step-head' },
+        el('p', { class: 'eyebrow' }, 'Step 4 of 4'),
+        el('div', { class: 'progress progress-4', 'aria-hidden': 'true' }, el('span', null))),
       el('h1', null, 'Your plan'),
       el('p', null, `About ${perDay} minutes per day, ${plan.stats.totalSessions} sessions.`),
       lighter && el('p', null, `Lighter plan. Before: about ${Math.round(plan.minutesPerDayBefore)} minutes per day.`),
       riskList(el, plan.courses, plan.risk),
-      weekList(el, plan),
+      weekList(el, plan, plan.bufferDates ?? []),
       message,
       el('button', {
         type: 'button',
@@ -120,7 +139,7 @@ export async function renderPlanPreview(root, deps) {
           deps.navigate?.('#/today');
         }),
       }, 'Commit'),
-      !lighter && el('button', { type: 'button', onClick: () => run(() => draw(true)) }, 'Make it lighter'),
+      !lighter && el('button', { type: 'button', class: 'quiet', onClick: () => run(() => draw(true)) }, 'Make it lighter'),
     );
   };
 
@@ -136,6 +155,8 @@ export async function renderFullPlan(root, deps) {
   const { adapter } = deps;
   const sessions = await adapter.getAll('sessions');
   const items = await adapter.getAll('workItems');
+  const catchUp = await getCatchUpDates(adapter, now());
+  const savedLimit = (await getMeta(adapter, 'maxSessionsPerDay')) ?? 2;
   const saved = {
     courses: await adapter.getAll('courses'),
     topics: await adapter.getAll('topics'),
@@ -147,6 +168,7 @@ export async function renderFullPlan(root, deps) {
     // Storage returns slots in id order (random UUIDs); show them Sunday→Saturday like setup does.
     slots: saved.slots.map((/** @type {any} */ s) => ({ ...s }))
       .sort((/** @type {any} */ a, /** @type {any} */ b) => a.weekday - b.weekday || a.start - b.start),
+    maxSessionsPerDay: savedLimit,
   };
   const message = el('p', { class: 'error', role: 'alert' });
   let saving = false;
@@ -161,7 +183,7 @@ export async function renderFullPlan(root, deps) {
       options.map(([key, text]) => el('option', { value: String(key), selected: key === value }, text))));
 
   /** @param {string} label @param {() => void} action */
-  const button = (label, action) => el('button', { type: 'button', onClick: action }, label);
+  const button = (label, action, kind = '') => el('button', kind ? { type: 'button', class: kind, onClick: action } : { type: 'button', onClick: action }, label);
 
   const courseEditor = (/** @type {any} */ course) => el('fieldset', null,
     field('Class', 'text', course.name, (v) => { course.name = v.trim(); }),
@@ -169,7 +191,7 @@ export async function renderFullPlan(root, deps) {
     choice('Confidence', [1, 2, 3, 4, 5].map((n) => [n, String(n)]), course.confidence, (v) => { course.confidence = v; }),
     draft.topics.filter((/** @type {any} */ t) => t.courseId === course.id).map((/** @type {any} */ topic) => el('div', null,
       field('Topic', 'text', topic.name, (v) => { topic.name = v.trim(); }),
-      button('Remove topic', () => { draft.topics = draft.topics.filter((/** @type {any} */ t) => t !== topic); draw(); }))),
+      button('Remove topic', () => { draft.topics = draft.topics.filter((/** @type {any} */ t) => t !== topic); draw(); }, 'quiet'))),
     button('Add topic', () => {
       const orders = draft.topics.filter((/** @type {any} */ t) => t.courseId === course.id).map((/** @type {any} */ t) => t.order);
       draft.topics.push({ id: crypto.randomUUID(), courseId: course.id, name: '', order: Math.max(-1, ...orders) + 1 });
@@ -179,13 +201,13 @@ export async function renderFullPlan(root, deps) {
       draft.courses = draft.courses.filter((/** @type {any} */ c) => c !== course);
       draft.topics = draft.topics.filter((/** @type {any} */ t) => t.courseId !== course.id);
       draw();
-    }));
+    }, 'quiet'));
 
   const slotEditor = (/** @type {any} */ slot) => el('fieldset', null,
     choice('Day', DAYS.map((name, n) => [n, name]), slot.weekday, (v) => { slot.weekday = v; }),
     field('From', 'time', clockText(slot.start), (v) => { slot.start = parseClock(v); }),
     field('To', 'time', clockText(slot.end), (v) => { slot.end = parseClock(v); }),
-    button('Remove time', () => { draft.slots = draft.slots.filter((/** @type {any} */ s) => s !== slot); draw(); }));
+    button('Remove time', () => { draft.slots = draft.slots.filter((/** @type {any} */ s) => s !== slot); draw(); }, 'quiet'));
 
   /** Continue rules for what changed; finished exams that were not edited stay valid. */
   const problems = () => {
@@ -226,7 +248,7 @@ export async function renderFullPlan(root, deps) {
     show(
       el('h1', null, 'Your plan'),
       riskList(el, saved.courses, computeRisk(items, saved.courses)),
-      weekList(el, { sessions, items, courses: saved.courses, topics: saved.topics }),
+      weekList(el, { sessions, items, courses: saved.courses, topics: saved.topics }, catchUp),
       el('h2', null, 'Classes and topics'),
       el('div', null, draft.courses.map(courseEditor)),
       button('Add class', () => {
@@ -243,6 +265,9 @@ export async function renderFullPlan(root, deps) {
         draft.slots.push({ id: crypto.randomUUID(), weekday: 1, start: 960, end: 1020 });
         draw();
       }),
+      // Raising this is one of the recovery screen's at-risk options.
+      choice('Most sessions in one day', [1, 2, 3].map((n) => [n, String(n)]), draft.maxSessionsPerDay,
+        (v) => { draft.maxSessionsPerDay = v; }),
       message,
       el('button', { type: 'button', class: 'primary', onClick: save }, 'Save changes'),
     );

@@ -45,8 +45,12 @@ function tools(deps) {
     queue = next.catch(failed);
     return queue;
   };
-  const button = (/** @type {string} */ label, /** @type {() => any} */ onClick) =>
-    el('button', { type: 'button', onClick }, label);
+  const button = (/** @type {string} */ label, /** @type {() => any} */ onClick, /** @type {string} */ kind = '') =>
+    el('button', kind ? { type: 'button', class: kind, onClick } : { type: 'button', onClick }, label);
+  // "Step n of 4" with a progress bar, as in the mockups.
+  const stepHead = (/** @type {number} */ n) => el('div', { class: 'step-head' },
+    el('p', { class: 'eyebrow' }, `Step ${n} of 4`),
+    el('div', { class: `progress progress-${n}`, 'aria-hidden': 'true' }, el('span', null)));
   const field = (/** @type {string} */ label, /** @type {any} */ control) =>
     el('label', { class: 'field' }, el('span', null, label), control);
   const select = (/** @type {[any, string][]} */ options, /** @type {any} */ value, /** @type {(v: string) => void} */ onValue) =>
@@ -63,7 +67,7 @@ function tools(deps) {
       go(hash);
     });
   };
-  return { el, now, go, alert, show, failed, enqueue, button, field, select, input, proceed };
+  return { el, now, go, alert, show, failed, enqueue, button, field, select, input, proceed, stepHead };
 }
 
 /** @param {any} root @param {any} node */
@@ -103,7 +107,7 @@ export function renderWelcome(root, deps) {
   mount(root, t.el('section', { class: 'screen' },
     t.el('h1', null, 'Welcome to Studora'),
     t.el('p', null, 'Tell us about your finals and when you are free. You get a day-by-day study plan.'),
-    t.button('Get started', start),
+    t.button('Get started', start, 'primary'),
     t.alert));
 }
 
@@ -156,18 +160,18 @@ export async function renderFinals(root, deps) {
       (v) => { course.confidence = Number(v); save(); })),
     course.topics.map((/** @type {any} */ topic) => t.el('div', { class: 'row' },
       t.field('Topic', t.input('text', topic.name, (v) => { topic.name = v; save(); })),
-      t.button('Remove topic', () => { course.topics.splice(course.topics.indexOf(topic), 1); changed(); }))),
+      t.button('Remove topic', () => { course.topics.splice(course.topics.indexOf(topic), 1); changed(); }, 'quiet'))),
     t.button('Add topic', () => { course.topics.push(blankTopic()); changed(); }),
-    t.button('Remove class', () => { draft.splice(draft.indexOf(course), 1); changed(); }));
+    t.button('Remove class', () => { draft.splice(draft.indexOf(course), 1); changed(); }, 'quiet'));
 
   function draw() {
     mount(root, t.el('section', { class: 'screen' },
-      t.el('p', null, 'Step 1 of 4'),
+      t.stepHead(1),
       t.el('h1', null, 'Add your finals'),
       draft.map(courseCard),
       t.button('Add class', () => { draft.push(blankCourse(draft.length)); changed(); }),
       t.alert,
-      t.button('Continue', next)));
+      t.button('Continue', next, 'primary')));
   }
   draw();
 }
@@ -196,16 +200,16 @@ export async function renderAvailability(root, deps) {
     changed();
   };
 
-  const row = (/** @type {any} */ slot) => t.el('div', { class: 'row' },
+  const row = (/** @type {any} */ slot) => t.el('div', { class: 'row slot-row' },
     t.field('Day', t.select(DAYS.map((name, i) => [i, name]), slot.weekday,
       (v) => { slot.weekday = Number(v); save(); })),
     t.field('From', t.input('time', toTime(slot.start), (v) => { slot.start = fromTime(v); save(); })),
     t.field('To', t.input('time', toTime(slot.end), (v) => { slot.end = fromTime(v); save(); })),
-    t.button('Remove time', () => { slots.splice(slots.indexOf(slot), 1); changed(); }));
+    t.button('Remove time', () => { slots.splice(slots.indexOf(slot), 1); changed(); }, 'quiet'));
 
   function draw() {
     mount(root, t.el('section', { class: 'screen' },
-      t.el('p', null, 'Step 2 of 4'),
+      t.stepHead(2),
       t.el('h1', null, 'When you’re free'),
       slots.map(row),
       t.button('Add time', add),
@@ -213,7 +217,7 @@ export async function renderAvailability(root, deps) {
         [1, 2, 3].map((n) => [n, String(n)]), maxSessionsPerDay,
         (v) => { maxSessionsPerDay = Number(v); save(); })),
       t.alert,
-      t.button('Continue', next)));
+      t.button('Continue', next, 'primary')));
   }
   draw();
 }
@@ -237,7 +241,7 @@ export async function renderIfThen(root, deps) {
       () => saveIfThen(deps.adapter, data, t.now()), '#/setup/plan');
   };
   mount(root, t.el('section', { class: 'screen' },
-    t.el('p', null, 'Step 3 of 4'),
+    t.stepHead(3),
     t.el('h1', null, 'Your if-then plan'),
     t.field('My goal', text('wish')),
     t.field('What might get in the way', t.select(
@@ -246,5 +250,5 @@ export async function renderIfThen(root, deps) {
     t.field('If', text('ifText')),
     t.field('Then I will', text('thenText')),
     t.alert,
-    t.button('Continue', next)));
+    t.button('Continue', next, 'primary')));
 }

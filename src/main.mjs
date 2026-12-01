@@ -114,6 +114,11 @@ async function start(win) {
     const parsed = parseHash(hash);
     if (parsed.name !== name && canonical) win.history.replaceState(null, '', canonical);
     current = name;
+    // Highlight the current tab (Today, Plan or Data).
+    for (const link of nav.querySelectorAll?.('a') ?? []) {
+      if (link.getAttribute('href') === `#/${name}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
     if (meta.onboardingDone) {
       nav.hidden = false;
       shell.prepend(nav);

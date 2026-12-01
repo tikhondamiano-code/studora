@@ -175,13 +175,14 @@ export function renderData(root, deps) {
     return 'Stats file ready.';
   });
 
-  const button = (label, onClick, disabled = state.busy) => el('button', { type: 'button', onClick, disabled }, label);
+  const button = (label, onClick, disabled = state.busy, kind = '') =>
+    el('button', kind ? { type: 'button', class: kind, onClick, disabled } : { type: 'button', onClick, disabled }, label);
 
   const sections = (data) => [
     el('section', null,
       el('h2', null, 'Calendar'),
       data.planChanged && el('p', { role: 'status' }, 'Your plan changed. Add it to your calendar again.'),
-      button('Add to calendar', addToCalendar)),
+      button('Add to calendar', addToCalendar, state.busy, 'primary')),
     el('section', null,
       el('h2', null, 'Backup'),
       needsBackupReminder(clock(), data.planCommittedAt, data.lastBackupAt)
@@ -197,7 +198,7 @@ export function renderData(root, deps) {
         button('Cancel', () => state.pending?.answer(false), false))),
     el('section', null,
       el('h2', null, 'Theme'),
-      THEMES.map(([value, label]) => el('label', null,
+      el('div', { class: 'theme-options' }, THEMES.map(([value, label]) => el('label', { class: 'choice' },
         el('input', {
           type: 'radio',
           name: 'theme',
@@ -206,11 +207,11 @@ export function renderData(root, deps) {
           disabled: state.busy,
           onChange: () => chooseTheme(value),
         }),
-        label))),
+        label)))),
     el('section', null,
       el('h2', null, 'Pilot stats'),
-      el('dl', null, statRows(statsFor(data)).map(([name, value]) => [el('dt', null, name), el('dd', null, value)])),
-      button('Export stats', exportStats)),
+      el('dl', null, statRows(statsFor(data)).map(([name, value]) => el('div', null, el('dt', null, name), el('dd', null, value)))),
+      button('Export stats', exportStats, state.busy, 'quiet')),
   ];
 
   function draw() {
@@ -220,7 +221,7 @@ export function renderData(root, deps) {
       el('h1', null, 'Data'),
       el('p', { 'aria-live': 'polite' }, state.message),
       state.data ? sections(state.data) : null,
-      el('p', null, `Studora ${appVersion}`));
+      el('p', { class: 'muted' }, `Studora ${appVersion}`));
     root.textContent = '';
     root.appendChild(screen);
   }

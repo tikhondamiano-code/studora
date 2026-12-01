@@ -245,6 +245,7 @@ export async function renderSessionDone(root, deps) {
     `${level}`));
   const save = el('button', {
     type: 'button',
+    class: 'primary',
     'data-action': 'save',
     onClick: async () => {
       if (busy) return;

@@ -52,9 +52,11 @@ export async function renderRecovery(root, deps) {
     ];
   } else if (state === 'moved_at_risk') {
     summary = [
+      el('h1', null, RECOVERY_COPY.movedAtRisk.title),
       moves(),
       courses.filter((c) => riskAfter[c.id] === 'at_risk')
         .map((c) => el('p', { class: 'recovery-heads-up' }, RECOVERY_COPY.movedAtRisk.headsUp.split('{course}').join(c.name))),
+      el('h2', null, RECOVERY_COPY.movedAtRisk.optionsHeading),
       button('add-slot', RECOVERY_COPY.movedAtRisk.addSlotOption, () => navigate('#/plan')),
       button('raise-cap', RECOVERY_COPY.movedAtRisk.raiseCapOption, () => navigate('#/plan')),
     ];

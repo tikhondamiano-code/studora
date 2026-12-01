@@ -181,3 +181,27 @@ export function acceptSuggestedPlan(adapter, { obstacle, ifText, thenText }, now
     await logEvent(tx, 'ifthen_updated', { obstacle }, now);
   });
 }
+
+/**
+ * The committed plan's catch-up days (ISO dates), for display. Read-only; [] before commit.
+ * @param {StorageAdapter} adapter
+ * @param {number} now
+ * @returns {Promise<string[]>}
+ */
+export function getCatchUpDates(adapter, now) {
+  return adapter.transaction(['meta', 'courses', 'topics', 'slots'], 'readonly', async (/** @type {any} */ tx) => {
+    const committedAt = await getMeta(tx, 'planCommittedAt');
+    if (typeof committedAt !== 'number') return [];
+    const settings = {
+      sessionMinutes: (await getMeta(tx, 'sessionMinutes')) ?? 25,
+      maxSessionsPerDay: (await getMeta(tx, 'maxSessionsPerDay')) ?? 2,
+    };
+    return catchUpDays({
+      committedAt, now,
+      courses: await tx.getAll('courses'),
+      topics: await tx.getAll('topics'),
+      slots: await tx.getAll('slots'),
+      settings,
+    });
+  });
+}

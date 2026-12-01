@@ -2,7 +2,7 @@
 // A classic script with no imports and no exports. It never touches student data.
 
 // Must equal APP_VERSION in src/version.mjs.
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const CACHE = `studora-${VERSION}`;
 
 // A JSON array between the markers: tests read it and compare it with the files on disk.
@@ -46,6 +46,7 @@ const PRECACHE = /* precache:start */ [
   "src/services/sessionService.mjs",
   "src/services/setupService.mjs",
   "src/styles/base.css",
+  "src/styles/components.css",
   "src/styles/layout.css",
   "src/styles/tokens.css",
   "src/ui/h.mjs",

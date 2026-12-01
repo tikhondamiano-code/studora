@@ -113,3 +113,43 @@ if (lighter) {
   assert(picked.join(',') === 'Monday,Tuesday,Wednesday,Thursday,Friday',
     `§8 Plan screen lists free times in day order (got ${picked.join(',')})`);
 }
+
+// Plan screen: catch-up days are labelled, and the daily limit can be raised after commit
+// (the recovery screen's "Raise your daily cap" option lands here).
+{
+  const { getCatchUpDates } = await import('../src/services/recoveryService.mjs');
+  const { getMeta } = await import('../src/data/repos.mjs');
+  const db = createMemoryAdapter(SCHEMA);
+  await confirmConsent(db, { agreed: true, participantCode: 'P03' }, now);
+  await setup.startOnboarding(db, now);
+  const cid = crypto.randomUUID();
+  await setup.saveFinals(db, {
+    courses: [{ id: cid, name: 'Psychology', color: 'orange', examDate: addDays(today, 9), confidence: 3, createdAt: now }],
+    topics: [1, 2, 3, 4].map((n, order) => ({ id: crypto.randomUUID(), name: `Unit ${n}`, courseId: cid, order })),
+  }, now);
+  await setup.saveAvailability(db, {
+    slots: [1, 2, 3, 4, 5].map((weekday) => ({ id: crypto.randomUUID(), weekday, start: 1140, end: 1230 })),
+    maxSessionsPerDay: 2,
+  }, now);
+  await commitPlan(db, { now, lighter: false });
+
+  const catchUp = await getCatchUpDates(db, now);
+  assert(catchUp.length > 0, '§6 FR-10 a committed plan has catch-up days to show');
+  const sessions = await db.getAll('sessions');
+  assert(catchUp.every((d) => !sessions.some((s) => s.date === d)), '§6 T-22 catch-up days hold no sessions after a fresh build');
+
+  const doc = strictDocument();
+  const planRoot = doc.createElement('main');
+  await renderFullPlan(planRoot, { adapter: db, document: doc, now: () => now });
+  assert(planRoot.textContent.includes('Catch-up day (empty unless you miss one)'), '§8 the Plan screen labels catch-up days');
+
+  const limit = find(planRoot, (n) => n.tagName === 'label' && n.textContent.startsWith('Most sessions in one day'));
+  const select = limit && find(limit, (n) => n.tagName === 'select');
+  assert(select, '§8 the Plan screen offers "Most sessions in one day"');
+  if (select) {
+    select.listeners.change?.({ target: { value: '3' } });
+    buttonNamed(planRoot, 'Save changes')?.listeners.click?.({ preventDefault() {} });
+    await settle();
+    assert(await getMeta(db, 'maxSessionsPerDay') === 3, '§7 raising the daily cap on the Plan screen is saved');
+  }
+}
